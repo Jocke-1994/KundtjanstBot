@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using System.Text.Json.Serialization;
 using Backend.Models;
 
 namespace Backend.Services;
@@ -147,11 +146,11 @@ Följande frågor kan boten INTE besvara — hänvisa alltid till Telenors hemsi
 
 För dessa frågor: besök telenor.se eller ring 020-22 22 22";
 
-    public ClaudeService(HttpClient http)
+    public ClaudeService(HttpClient http, IConfiguration configuration)
     {
         _http = http;
         _http.BaseAddress = new Uri("https://api.anthropic.com/");
-        _http.DefaultRequestHeaders.Add("x-api-key", Environment.GetEnvironmentVariable("CLAUDE_API_KEY"));
+        _http.DefaultRequestHeaders.Add("x-api-key", configuration["CLAUDE_API_KEY"]);
         _http.DefaultRequestHeaders.Add("anthropic-version", "2023-06-01");
     }
 
