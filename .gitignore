@@ -12,6 +12,9 @@ frontend/dist/
 .env.local
 .env.*.local
 
+# Testresultat
+tests/results/test_*.txt
+
 # IDE
 .vs/
 .vscode/
