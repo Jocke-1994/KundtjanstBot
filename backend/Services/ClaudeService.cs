@@ -6,6 +6,7 @@ namespace Backend.Services;
 public class ClaudeService
 {
     private readonly HttpClient _http;
+    private readonly ILogger<ClaudeService> _logger;
 
     private const string SystemPrompt = @"Du är en AI-driven kundtjänstbot för Telenor Sverige. Du hjälper kunder med frågor om de ämnen som listas nedan.
 
@@ -146,9 +147,10 @@ Följande frågor kan boten INTE besvara — hänvisa alltid till Telenors hemsi
 
 För dessa frågor: besök telenor.se eller ring 020-22 22 22";
 
-    public ClaudeService(HttpClient http, IConfiguration configuration)
+    public ClaudeService(HttpClient http, IConfiguration configuration, ILogger<ClaudeService> logger)
     {
         _http = http;
+        _logger = logger;
         _http.BaseAddress = new Uri("https://api.anthropic.com/");
         _http.DefaultRequestHeaders.Add("x-api-key", configuration["CLAUDE_API_KEY"]);
         _http.DefaultRequestHeaders.Add("anthropic-version", "2023-06-01");
@@ -168,6 +170,14 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
         };
 
         var response = await _http.PostAsJsonAsync("v1/messages", body);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync();
+            _logger.LogError("Claude API {Status}: {Body}", (int)response.StatusCode, errorBody);
+            return "Något gick fel, försök igen.";
+        }
+
         var data = await response.Content.ReadFromJsonAsync<ClaudeApiResponse>(new System.Text.Json.JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
