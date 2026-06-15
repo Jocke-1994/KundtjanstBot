@@ -1,24 +1,54 @@
 # Nuvarande Sprint
 
-## Sprint 1 — Projekt-setup och scaffold
+## Sprint 2 — Testa och verifiera boten
 
 ### Klar
 - [x] TELENOR_BOT_CLAUDE.md skapad och granskad
 - [x] docs/-struktur skapad
 - [x] GitHub issues skapade
 - [x] GitHub project board skapat
+- [x] Scaffold backend — ASP.NET Core 10 WebAPI
+- [x] Scaffold frontend — React + Vite
+- [x] Implementera ChatController
+- [x] Implementera ClaudeService (med felhantering och ILogger)
+- [x] Implementera CacheService
+- [x] Implementera InputValidationService
+- [x] Implementera Chat.jsx
+- [x] Automatiserat testskript (tests/run-tests.ps1)
 
 ### Kvar att göra
-- [ ] Scaffold backend — ASP.NET Core 8 WebAPI
-- [ ] Scaffold frontend — React + Vite
-- [ ] Implementera ChatController
-- [ ] Implementera ClaudeService
-- [ ] Implementera CacheService
-- [ ] Implementera InputValidationService
-- [ ] Implementera Chat.jsx
-- [ ] Styling av chattgränssnitt
+- [ ] Hämta API-nyckel med credits från lärare
+- [ ] Lägg in ny nyckel i backend/appsettings.Development.json
+- [ ] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
+- [ ] Kör testskriptet: `.\tests\run-tests.ps1`
+- [ ] Granska svar och justera systemprompt vid behov
+- [ ] Styling av chattgränssnitt (issue #8)
 
-## Nästa sprint — Sprint 2: Deploy och test
-- Deploy backend till Railway
-- Deploy frontend till Vercel
-- Benchmarktester mot Telenors bot
+## Nästa sprint — Sprint 3: Deploy och benchmark
+- Deploy backend till Railway (issue #9)
+- Deploy frontend till Vercel (issue #10)
+- Benchmarktester mot Telenors bot (issue #11)
+
+---
+
+## Kom igång på ny dator
+```
+git clone https://github.com/Jocke-1994/KundtjanstBot.git
+cd KundtjanstBot
+
+# Skapa backend/appsettings.Development.json med API-nyckeln:
+# { "CLAUDE_API_KEY": "sk-ant-api03-..." }
+
+# Starta backend
+cd backend
+dotnet run
+
+# Starta frontend (nytt terminalfönster)
+cd ../frontend
+npm install
+npm run dev
+
+# Kör testskript (ytterligare ett terminalfönster)
+cd ..
+.\tests\run-tests.ps1
+```
