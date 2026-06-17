@@ -232,7 +232,11 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
             PropertyNameCaseInsensitive = true
         });
 
-        _logger.LogInformation("Claude API svarade på {Ms}ms", sw.ElapsedMilliseconds);
+        _logger.LogInformation(
+            "Claude API svarade på {Ms}ms — tokens: {Input} in / {Output} ut",
+            sw.ElapsedMilliseconds,
+            data?.Usage?.InputTokens ?? 0,
+            data?.Usage?.OutputTokens ?? 0);
 
         return data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
     }
