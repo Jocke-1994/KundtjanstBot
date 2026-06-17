@@ -1,7 +1,7 @@
-# Telenor AI-bot — automatiserat testskript
-# Skickar alla testfrågor till backend och sparar Q&A-par till fil.
-# Kör: .\tests\run-tests.ps1
-# Kräver: backend igång på http://localhost:5142
+﻿# Telenor AI-bot - automatiserat testskript
+# Skickar alla testfragor till backend och sparar Q&A-par till fil.
+# Kor: .\tests\run-tests.ps1
+# Kraver: backend igang pa http://localhost:5142
 
 param(
     [string]$BaseUrl = "http://localhost:5142",
@@ -92,7 +92,7 @@ try {
     $health = Invoke-RestMethod -Uri "$BaseUrl/health" -TimeoutSec 5
     Write-Host "Backend OK" -ForegroundColor Green
 } catch {
-    Write-Host "Backend svarar inte pa $BaseUrl — starta den forst." -ForegroundColor Red
+    Write-Host "Backend svarar inte pa $BaseUrl - starta den forst." -ForegroundColor Red
     exit 1
 }
 
@@ -101,7 +101,7 @@ Write-Host "Startar $($questions.Count) testfragor..." -ForegroundColor Cyan
 Write-Host "Resultat sparas till: $outputFile"
 Write-Host ("=" * 70)
 
-$header = "Telenor AI-bot — Automatiserat test`nDatum: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`nBackend: $BaseUrl`n$("=" * 70)`n"
+$header = "Telenor AI-bot - Automatiserat test`nDatum: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`nBackend: $BaseUrl`n$('=' * 70)`n"
 $header | Out-File -FilePath $outputFile -Encoding utf8
 
 $currentTopic = ""
@@ -130,7 +130,7 @@ foreach ($q in $questions) {
     if ($DelayMs -gt 0) { Start-Sleep -Milliseconds $DelayMs }
 }
 
-$summary = "`n$("=" * 70)`nResultat: $passed OK, $failed FEL av $($questions.Count) fragor`n"
+$summary = "`n$('=' * 70)`nResultat: $passed OK, $failed FEL av $($questions.Count) fragor`n"
 Write-Host $summary -ForegroundColor Cyan
 $summary | Out-File -FilePath $outputFile -Append -Encoding utf8
 
