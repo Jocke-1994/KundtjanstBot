@@ -11,6 +11,15 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-17 (session 4)
+- Förberedde loggning och testinfrastruktur inför API-testkörning
+- fix: skapa results-mapp automatiskt i testskriptet (PR #26)
+- feat: logga svarstid och cache-träffar i ClaudeService + ChatController (PR #28)
+- feat: logga token-användning (InputTokens/OutputTokens) från Claude API (PR #30)
+- feat: lade till 12 roaming edge case-frågor i testskriptet, totalt 42 frågor (PR #32)
+- Filer ändrade: tests/run-tests.ps1, backend/Services/ClaudeService.cs, backend/Controllers/ChatController.cs, backend/Models/ClaudeApiResponse.cs
+- Nästa steg: hämta API-nyckel med credits, kör testskriptet, verifiera svar
+
 ## 2026-06-17 (session 3)
 - Simulerade jobbig kund på ämnet roaming — identifierade edge cases och kunskapsluckor
 - Lade till 11 roaming-edge cases i systempromten (inkommande samtal, 112, MMS, WiFi, eSIM, hotspot, flygplan, kryssningsfartyg, gränsområden m.fl.) — PR #22, merged
