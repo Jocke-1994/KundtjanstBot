@@ -23,6 +23,7 @@
 - [x] feat: logga svarstid och cache-träffar (PR #28)
 - [x] feat: logga token-användning från Claude API (PR #30)
 - [x] feat: 12 roaming edge case-frågor i testskriptet, totalt 42 (PR #32)
+- [x] feat: konfigurerbar rate limit via appsettings.json (PR #34)
 - [ ] Hämta API-nyckel med credits från lärare
 - [ ] Lägg in ny nyckel i backend/appsettings.Development.json
 - [ ] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)

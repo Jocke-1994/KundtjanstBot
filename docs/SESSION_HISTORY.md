@@ -11,6 +11,13 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-17 (session 5)
+- feat: konfigurerbar rate limit via appsettings.json (PR #34, merged)
+- Program.cs läser PermitLimit och WindowMinutes från IConfiguration (fallback 15/2 min)
+- appsettings.json — produktionsvärden 15 req / 2 min
+- appsettings.Development.json (gitignorerad) — 100 req / 1 min, testskriptet kan nu köra alla 42 frågor
+- Nästa steg: hämta API-nyckel med credits, lägg in i appsettings.Development.json, kör testskriptet
+
 ## 2026-06-17 (session 4)
 - Förberedde loggning och testinfrastruktur inför API-testkörning
 - fix: skapa results-mapp automatiskt i testskriptet (PR #26)
