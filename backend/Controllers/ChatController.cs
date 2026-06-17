@@ -41,13 +41,20 @@ public class ChatController : ControllerBase
         if (cached != null)
         {
             _logger.LogInformation("Cache-träff för fråga: {Message}", request.Message);
-            return Ok(new ChatResponse { Reply = cached, FromCache = true });
+            return Ok(new ChatResponse { Reply = cached, FromCache = true, LatencyMs = 0, TokensIn = 0, TokensOut = 0 });
         }
 
-        var reply = await _claudeService.SendAsync(request.Messages);
+        var result = await _claudeService.SendAsync(request.Messages);
 
-        _cacheService.Set(request.Message, reply);
+        _cacheService.Set(request.Message, result.Reply);
 
-        return Ok(new ChatResponse { Reply = reply, FromCache = false });
+        return Ok(new ChatResponse
+        {
+            Reply = result.Reply,
+            FromCache = false,
+            LatencyMs = result.LatencyMs,
+            TokensIn = result.TokensIn,
+            TokensOut = result.TokensOut
+        });
     }
 }

@@ -204,7 +204,7 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
         _http.DefaultRequestHeaders.Add("anthropic-version", "2023-06-01");
     }
 
-    public async Task<string> SendAsync(List<Message> messages)
+    public async Task<ClaudeResult> SendAsync(List<Message> messages)
     {
         // Sliding window — behåll de 8 senaste meddelandena (4 utbyten)
         var trimmed = messages.Count > 8 ? messages.TakeLast(8).ToList() : messages;
@@ -225,7 +225,7 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
         {
             var errorBody = await response.Content.ReadAsStringAsync();
             _logger.LogError("Claude API {Status}: {Body}", (int)response.StatusCode, errorBody);
-            return "Något gick fel, försök igen.";
+            return new ClaudeResult("Något gick fel, försök igen.", 0, 0, sw.ElapsedMilliseconds);
         }
 
         var data = await response.Content.ReadFromJsonAsync<ClaudeApiResponse>(new System.Text.Json.JsonSerializerOptions
@@ -233,12 +233,14 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
             PropertyNameCaseInsensitive = true
         });
 
+        var tokensIn = data?.Usage?.InputTokens ?? 0;
+        var tokensOut = data?.Usage?.OutputTokens ?? 0;
+
         _logger.LogInformation(
             "Claude API svarade på {Ms}ms — tokens: {Input} in / {Output} ut",
-            sw.ElapsedMilliseconds,
-            data?.Usage?.InputTokens ?? 0,
-            data?.Usage?.OutputTokens ?? 0);
+            sw.ElapsedMilliseconds, tokensIn, tokensOut);
 
-        return data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
+        var reply = data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
+        return new ClaudeResult(reply, tokensIn, tokensOut, sw.ElapsedMilliseconds);
     }
 }
