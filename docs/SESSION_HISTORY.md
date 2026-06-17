@@ -11,6 +11,11 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-17 (session 6)
+- fix: encoding-fel i run-tests.ps1 — em-streck bröt PowerShell-parsern, ersatt med ASCII + UTF-8 BOM (PR #37)
+- fix: ta bort emojis — lade till "Använd aldrig emojis" i systempromten (PR #38)
+- Testkörning: 42/42 OK mot Claude API med ny nyckel
+
 ## 2026-06-17 (session 5)
 - feat: konfigurerbar rate limit via appsettings.json (PR #34, merged)
 - Program.cs läser PermitLimit och WindowMinutes från IConfiguration (fallback 15/2 min)

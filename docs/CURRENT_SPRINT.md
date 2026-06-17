@@ -26,8 +26,11 @@
 - [x] feat: konfigurerbar rate limit via appsettings.json (PR #34)
 - [ ] Hämta API-nyckel med credits från lärare
 - [ ] Lägg in ny nyckel i backend/appsettings.Development.json
-- [ ] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
-- [ ] Kör testskriptet: `.\tests\run-tests.ps1`
+- [x] fix: encoding-fel i run-tests.ps1 (PR #37)
+- [x] fix: ta bort emojis från botens svar (PR #38)
+- [x] Hämta API-nyckel med credits från lärare
+- [x] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
+- [x] Kör testskriptet: `.\tests\run-tests.ps1` — 42/42 OK
 - [ ] Verifiera RIMLIG-märkta svar i KNOWLEDGE_BASE.md mot telenor.se
 - [ ] Granska svar och justera systemprompt vid behov
 - [ ] Styling av chattgränssnitt (issue #8)
