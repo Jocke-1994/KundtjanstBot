@@ -33,7 +33,7 @@ export default function Chat({ onMetadata }) {
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
       onMetadata?.({
         question,
-        fromCache: data.fromCache,
+        source: data.source,
         latencyMs: data.latencyMs,
         tokensIn: data.tokensIn,
         tokensOut: data.tokensOut,
@@ -54,7 +54,6 @@ export default function Chat({ onMetadata }) {
         <h1>Hur kan jag stå till tjänst?</h1>
         <p>Fråga mig om nummerportering, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
       </div>
-
       <div className="chat-messages">
         {messages.map((m, i) => (
           <div key={i} className={`message ${m.role}`}>
@@ -64,7 +63,6 @@ export default function Chat({ onMetadata }) {
         {loading && <div className="message assistant loading">...</div>}
         <div ref={bottomRef} />
       </div>
-
       <div className="chat-input">
         <input
           value={input}
@@ -73,9 +71,7 @@ export default function Chat({ onMetadata }) {
           placeholder="Skriv din fråga här..."
           disabled={loading}
         />
-        <button onClick={send} disabled={loading}>
-          Skicka
-        </button>
+        <button onClick={send} disabled={loading}>Skicka</button>
       </div>
     </div>
   );
