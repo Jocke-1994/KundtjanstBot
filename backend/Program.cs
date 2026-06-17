@@ -12,10 +12,11 @@ builder.Services.AddHealthChecks();
 
 builder.Services.AddRateLimiter(options =>
 {
+    var cfg = builder.Configuration.GetSection("RateLimit");
     options.AddFixedWindowLimiter("chat", opt =>
     {
-        opt.PermitLimit = 15;
-        opt.Window = TimeSpan.FromMinutes(2);
+        opt.PermitLimit = cfg.GetValue<int>("PermitLimit", 15);
+        opt.Window = TimeSpan.FromMinutes(cfg.GetValue<int>("WindowMinutes", 2));
         opt.QueueLimit = 0;
     });
     options.RejectionStatusCode = 429;
