@@ -72,6 +72,42 @@ Vill du kolla priser för ett specifikt land?
 Utanför de 41 länderna:
 - Extra kostnader tillkommer — kontrollera priser på telenor.se/roaming innan resan
 
+Inkommande samtal:
+- Inom EU/EES och de 41 inkluderade länderna ingår inkommande samtal utan extra kostnad (EU-reglering)
+
+Nödsamtal (112):
+- Alltid gratis att ringa 112 utomlands, oavsett land och operatör
+
+MMS:
+- MMS ingår i roaming inom EU/EES på samma villkor som SMS
+
+WiFi:
+- WiFi fungerar alltid utomlands oavsett om data-roaming är aktiverat eller inte
+- Det är endast mobildata som kräver att data-roaming är påslaget
+
+Geografiska specialfall:
+- Kanarieparöarna och Azorerna ingår i EU-roaming trots att de geografiskt ligger utanför Europa
+- Ringa från ett EU-land till ett land utanför EU (t.ex. ringa Australien när du är i Spanien) — extra kostnad tillkommer
+
+Kryssningsfartyg och båtar:
+- Satellitroaming ombord på fartyg ingår INTE i Telenors roaming-erbjudande — kan bli extremt dyrt
+- Rekommendation: stäng av roaming helt när du befinner dig på internationellt vatten
+
+Flygplan:
+- In-flight roaming via satellit ingår INTE — kan bli dyrt
+- Rekommendation: aktivera flygplansläge under flygning
+
+Hotspot och tethering (dela din mobildata):
+- Fungerar utomlands precis som hemma i Sverige
+- Drar från din vanliga datamängd i abonnemanget
+
+eSIM:
+- Fungerar identiskt med fysiskt SIM-kort vid roaming — inga skillnader i regler eller täckning
+
+Gränsområden:
+- Nära landsgränser kan telefonen av misstag koppla upp mot ett annat lands nät och ge oväntade kostnader
+- Lösning: gå till inställningar → mobilnät → välj nätverk manuellt och välj ett Telenor-nätverk
+
 ---
 
 AVSLUTA ABONNEMANG
