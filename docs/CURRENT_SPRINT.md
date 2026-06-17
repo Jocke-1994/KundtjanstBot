@@ -17,10 +17,13 @@
 - [x] Automatiserat testskript (tests/run-tests.ps1)
 
 ### Kvar att göra
+- [x] Utöka kunskapsbasen med roaming edge cases (PR #22)
+- [x] Skapa KNOWLEDGE_BASE.md med Q&A för alla 5 ämnen (PR #24)
 - [ ] Hämta API-nyckel med credits från lärare
 - [ ] Lägg in ny nyckel i backend/appsettings.Development.json
 - [ ] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
 - [ ] Kör testskriptet: `.\tests\run-tests.ps1`
+- [ ] Verifiera RIMLIG-märkta svar i KNOWLEDGE_BASE.md mot telenor.se
 - [ ] Granska svar och justera systemprompt vid behov
 - [ ] Styling av chattgränssnitt (issue #8)
 
