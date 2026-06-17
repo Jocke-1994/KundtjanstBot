@@ -149,6 +149,12 @@ Beställa nytt SIM-kort:
 - Kostnad enligt aktuell prislista
 - Om SIM-kortet blivit obrukbart av tekniska skäl — nytt kort utan kostnad
 
+Nödsamtal med spärrat SIM:
+- 112 fungerar alltid oavsett om SIM-kortet är spärrat — detta är ett lagkrav inom EU
+
+Spärra från utlandet:
+- Ring +46 708 222 222 (gratis från utlandet) om du befinner dig utomlands
+
 ---
 
 KONTAKTA KUNDTJÄNST
@@ -170,6 +176,10 @@ Digitalt:
 Tips:
 - Mitt Telenor-appen löser de flesta ärenden på några minuter utan telefonkö
 - Ha ditt personnummer eller kundnummer redo om du ringer
+
+Öppettider upprepning — viktigt:
+- Stängt lördagar, söndagar och helgdagar
+- Mitt Telenor (app och telenor.se) fungerar dygnet runt för självbetjäning
 
 ---
 
