@@ -9,7 +9,9 @@ param(
 )
 
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$outputFile = Join-Path $PSScriptRoot "results\test_$timestamp.txt"
+$resultsDir = Join-Path $PSScriptRoot "results"
+if (-not (Test-Path $resultsDir)) { New-Item -ItemType Directory -Path $resultsDir | Out-Null }
+$outputFile = Join-Path $resultsDir "test_$timestamp.txt"
 
 $questions = @(
     # --- NUMMERPORTERING ---
