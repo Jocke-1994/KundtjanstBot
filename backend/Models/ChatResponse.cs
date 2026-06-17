@@ -3,7 +3,7 @@ namespace Backend.Models;
 public class ChatResponse
 {
     public string Reply { get; set; } = "";
-    public bool FromCache { get; set; }
+    public string Source { get; set; } = ""; // "kb", "ai", "blocked"
     public long LatencyMs { get; set; }
     public int TokensIn { get; set; }
     public int TokensOut { get; set; }

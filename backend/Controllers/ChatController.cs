@@ -11,18 +11,18 @@ namespace Backend.Controllers;
 public class ChatController : ControllerBase
 {
     private readonly ClaudeService _claudeService;
-    private readonly CacheService _cacheService;
+    private readonly KnowledgeBaseService _kb;
     private readonly InputValidationService _inputValidationService;
     private readonly ILogger<ChatController> _logger;
 
     public ChatController(
         ClaudeService claudeService,
-        CacheService cacheService,
+        KnowledgeBaseService kb,
         InputValidationService inputValidationService,
         ILogger<ChatController> logger)
     {
         _claudeService = claudeService;
-        _cacheService = cacheService;
+        _kb = kb;
         _inputValidationService = inputValidationService;
         _logger = logger;
     }
@@ -34,24 +34,23 @@ public class ChatController : ControllerBase
             return Ok(new ChatResponse
             {
                 Reply = "Jag kan tyvärr bara hjälpa dig med frågor om Telenors tjänster.",
-                FromCache = false
+                Source = "blocked"
             });
 
-        var cached = _cacheService.Get(request.Message);
-        if (cached != null)
+        var entry = _kb.FindEntry(request.Message);
+        if (entry != null)
         {
-            _logger.LogInformation("Cache-träff för fråga: {Message}", request.Message);
-            return Ok(new ChatResponse { Reply = cached, FromCache = true, LatencyMs = 0, TokensIn = 0, TokensOut = 0 });
+            _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
+            return Ok(new ChatResponse { Reply = entry.Answer, Source = "kb" });
         }
 
         var result = await _claudeService.SendAsync(request.Messages);
-
-        _cacheService.Set(request.Message, result.Reply);
+        _kb.AddEntry(request.Message, result.Reply);
 
         return Ok(new ChatResponse
         {
             Reply = result.Reply,
-            FromCache = false,
+            Source = "ai",
             LatencyMs = result.LatencyMs,
             TokensIn = result.TokensIn,
             TokensOut = result.TokensOut

@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ClaudeService>();
-builder.Services.AddSingleton<CacheService>();
+builder.Services.AddSingleton<KnowledgeBaseService>();
 builder.Services.AddSingleton<InputValidationService>();
 builder.Services.AddHealthChecks();
 
@@ -25,7 +25,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
-        policy.WithOrigins("http://localhost:5173", "https://*.vercel.app")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "https://*.vercel.app")
               .AllowAnyMethod()
               .AllowAnyHeader());
 });
