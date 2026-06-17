@@ -293,19 +293,25 @@ body {
   letter-spacing: 0.04em;
 }
 
-.kb-facts {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.kb-qa {
+  margin-bottom: 10px;
+  border-left: 2px solid #e0e6f0;
+  padding-left: 10px;
 }
 
-.kb-fact {
+.kb-question {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 3px;
+}
+
+.kb-answer {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  font-size: 0.83rem;
-  color: #333;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #444;
   line-height: 1.45;
 }
 
