@@ -30,6 +30,20 @@ $questions = @(
     @{ topic = "Roaming"; text = "Vilka lander ingar i Telenors roaming?" },
     @{ topic = "Roaming"; text = "Kostar det extra att ringa fran Thailand?" },
 
+    # --- ROAMING EDGE CASES ---
+    @{ topic = "Roaming edge cases"; text = "Kostar det att ta emot samtal nar jag ar utomlands?" },
+    @{ topic = "Roaming edge cases"; text = "Kan jag ringa 112 utomlands?" },
+    @{ topic = "Roaming edge cases"; text = "Fungerar internet om jag inte slagit pa roaming?" },
+    @{ topic = "Roaming edge cases"; text = "Kan jag dela min data via hotspot nar jag ar i Thailand?" },
+    @{ topic = "Roaming edge cases"; text = "Fungerar mitt eSIM utomlands?" },
+    @{ topic = "Roaming edge cases"; text = "Jag ar pa kryssning, galler roaming ombord pa fartyget?" },
+    @{ topic = "Roaming edge cases"; text = "Kan jag anvanda mobilen pa flygplanet?" },
+    @{ topic = "Roaming edge cases"; text = "Min telefon har kopplat upp mot ett norskt nat fast jag ar i Sverige, vad gor jag?" },
+    @{ topic = "Roaming edge cases"; text = "Ingar Kanarieoyarna i er roaming?" },
+    @{ topic = "Roaming edge cases"; text = "Jag ar i Spanien och vill ringa till Australien, kostar det extra?" },
+    @{ topic = "Roaming edge cases"; text = "Fungerar MMS nar jag ar utomlands?" },
+    @{ topic = "Roaming edge cases"; text = "Vad hander om jag anvander for mycket data utomlands?" },
+
     # --- AVSLUTA ABONNEMANG ---
     @{ topic = "Avsluta abonnemang"; text = "Hur sager jag upp mitt abonnemang?" },
     @{ topic = "Avsluta abonnemang"; text = "Vilken uppsagningstid har jag?" },
