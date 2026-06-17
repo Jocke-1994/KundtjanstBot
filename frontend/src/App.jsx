@@ -5,9 +5,11 @@ import KnowledgeBase from "./components/KnowledgeBase";
 
 function App() {
   const [aiEvents, setAiEvents] = useState([]);
+  const [kbRefresh, setKbRefresh] = useState(0);
 
   const handleMetadata = (meta) => {
     setAiEvents((prev) => [meta, ...prev]);
+    if (meta.source === "ai") setKbRefresh((r) => r + 1);
   };
 
   return (
@@ -19,7 +21,7 @@ function App() {
         <AiPanel events={aiEvents} />
       </div>
       <div className="panel panel-kb">
-        <KnowledgeBase />
+        <KnowledgeBase refreshTrigger={kbRefresh} />
       </div>
     </div>
   );
