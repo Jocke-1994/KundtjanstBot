@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export default function Chat() {
+export default function Chat({ onMetadata }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,6 +18,7 @@ export default function Chat() {
     const userMsg = { role: "user", content: input };
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
+    const question = input;
     setInput("");
     setLoading(true);
 
@@ -25,17 +26,18 @@ export default function Chat() {
       const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: input,
-          messages: updatedMessages,
-        }),
+        body: JSON.stringify({ message: question, messages: updatedMessages }),
       });
 
       const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.reply },
-      ]);
+      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
+      onMetadata?.({
+        question,
+        fromCache: data.fromCache,
+        latencyMs: data.latencyMs,
+        tokensIn: data.tokensIn,
+        tokensOut: data.tokensOut,
+      });
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -50,7 +52,7 @@ export default function Chat() {
     <div className="chat-container">
       <div className="chat-header">
         <h1>Hur kan jag stå till tjänst?</h1>
-        <p>Du kan fråga mig om nummerportering, roaming, avsluta abonnemang, spärra SIM-kort och kontaktuppgifter.</p>
+        <p>Fråga mig om nummerportering, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
       </div>
 
       <div className="chat-messages">
