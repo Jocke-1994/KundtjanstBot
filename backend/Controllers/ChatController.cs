@@ -13,15 +13,18 @@ public class ChatController : ControllerBase
     private readonly ClaudeService _claudeService;
     private readonly CacheService _cacheService;
     private readonly InputValidationService _inputValidationService;
+    private readonly ILogger<ChatController> _logger;
 
     public ChatController(
         ClaudeService claudeService,
         CacheService cacheService,
-        InputValidationService inputValidationService)
+        InputValidationService inputValidationService,
+        ILogger<ChatController> logger)
     {
         _claudeService = claudeService;
         _cacheService = cacheService;
         _inputValidationService = inputValidationService;
+        _logger = logger;
     }
 
     [HttpPost]
@@ -36,7 +39,10 @@ public class ChatController : ControllerBase
 
         var cached = _cacheService.Get(request.Message);
         if (cached != null)
+        {
+            _logger.LogInformation("Cache-träff för fråga: {Message}", request.Message);
             return Ok(new ChatResponse { Reply = cached, FromCache = true });
+        }
 
         var reply = await _claudeService.SendAsync(request.Messages);
 

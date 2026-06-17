@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Json;
 using Backend.Models;
 
@@ -215,7 +216,9 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
             messages = trimmed.Select(m => new { role = m.Role, content = m.Content })
         };
 
+        var sw = Stopwatch.StartNew();
         var response = await _http.PostAsJsonAsync("v1/messages", body);
+        sw.Stop();
 
         if (!response.IsSuccessStatusCode)
         {
@@ -228,6 +231,9 @@ För dessa frågor: besök telenor.se eller ring 020-22 22 22";
         {
             PropertyNameCaseInsensitive = true
         });
+
+        _logger.LogInformation("Claude API svarade på {Ms}ms", sw.ElapsedMilliseconds);
+
         return data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
     }
 }
