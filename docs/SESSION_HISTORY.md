@@ -11,6 +11,14 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-17 (session 7)
+- feat: KnowledgeBaseService — persistent JSON-KB med Levenshtein edit distance <=2, ersätter CacheService (PR #48)
+- 47 seed-poster från befintlig kunskapsbas, ny endpoint GET /api/kb
+- ChatController-flöde: validering → KB-sökning → KB-träff (source=kb) / Claude API (source=ai) → spara i KB
+- feat: AI-panel vertikalt delad — övre: händelseförlopp med steg-bullets, nedre: AI-detaljer (modell, ms, tokens) (PR #49)
+- KB-panelen hämtar från GET /api/kb och uppdateras live när nytt AI-svar sparas
+- Filer ändrade: backend/Services/KnowledgeBaseService.cs, backend/Data/kb.json, backend/Controllers/KbController.cs, backend/Controllers/ChatController.cs, frontend/src/components/AiPanel.jsx, KnowledgeBase.jsx, App.jsx, index.css
+
 ## 2026-06-17 (session 6)
 - fix: encoding-fel i run-tests.ps1 — em-streck bröt PowerShell-parsern, ersatt med ASCII + UTF-8 BOM (PR #37)
 - fix: ta bort emojis — lade till "Använd aldrig emojis" i systempromten (PR #38)

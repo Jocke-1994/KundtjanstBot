@@ -24,13 +24,13 @@
 - [x] feat: logga token-användning från Claude API (PR #30)
 - [x] feat: 12 roaming edge case-frågor i testskriptet, totalt 42 (PR #32)
 - [x] feat: konfigurerbar rate limit via appsettings.json (PR #34)
-- [ ] Hämta API-nyckel med credits från lärare
-- [ ] Lägg in ny nyckel i backend/appsettings.Development.json
 - [x] fix: encoding-fel i run-tests.ps1 (PR #37)
 - [x] fix: ta bort emojis från botens svar (PR #38)
 - [x] Hämta API-nyckel med credits från lärare
 - [x] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
 - [x] Kör testskriptet: `.\tests\run-tests.ps1` — 42/42 OK
+- [x] feat: KnowledgeBaseService med persistent JSON-KB (PR #48)
+- [x] feat: tre-kolumns layout med AI-panel och live KB-panel (PR #49)
 - [ ] Verifiera RIMLIG-märkta svar i KNOWLEDGE_BASE.md mot telenor.se
 - [ ] Granska svar och justera systemprompt vid behov
 - [ ] Styling av chattgränssnitt (issue #8)
