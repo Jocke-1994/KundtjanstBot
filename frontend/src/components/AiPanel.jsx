@@ -1,21 +1,9 @@
-const STEPS = {
-  kb:      ["Validering: OK", "KB-sökning: Träff hittad", "Svar returnerat från KB"],
-  ai:      ["Validering: OK", "KB-sökning: Ingen träff", "Skickad till Claude API", "Svar sparat i KB"],
-  blocked: ["Validering: Nekad"],
-};
+import { STEP_TYPE } from "../hooks/useDemoRunner";
 
-const STEP_TYPE = {
-  "Validering: OK":                "ok",
-  "Validering: Nekad":             "blocked",
-  "KB-sökning: Träff hittad":      "kb",
-  "KB-sökning: Ingen träff":       "miss",
-  "Skickad till Claude API":       "ai",
-  "Svar returnerat från KB":       "ok",
-  "Svar sparat i KB":              "ok",
-};
+const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
 
-export default function AiPanel({ events }) {
-  const lastAiEvent = events.find((e) => e.source === "ai");
+export default function AiPanel({ events, demoMode, isWaiting }) {
+  const lastAiEvent = events.find((e) => e.source === "ai" && e.revealedSteps?.length > 0);
 
   return (
     <div className="ai-panel">
@@ -30,22 +18,35 @@ export default function AiPanel({ events }) {
           <p className="ai-empty">Skicka en fråga för att se vad som händer här.</p>
         ) : (
           events.map((e, i) => (
-            <div key={i} className={`ai-event ${e.source}`}>
+            <div key={i} className={`ai-event ${e.source === "pending" ? "pending" : e.source}`}>
               <div className="ai-event-header">
-                <span className={`ai-badge ${e.source}`}>
-                  {e.source === "kb" ? "KB" : e.source === "ai" ? "Claude" : "Blockad"}
-                </span>
+                {e.source !== "pending" && (
+                  <span className={`ai-badge ${e.source}`}>
+                    {SOURCE_LABEL[e.source] ?? e.source}
+                  </span>
+                )}
                 <span className="ai-question">{e.question}</span>
               </div>
-              <div className="ai-steps">
-                {(STEPS[e.source] ?? []).map((step) => (
-                  <span key={step} className={`ai-step ${STEP_TYPE[step] ?? ""}`}>
-                    {step}
-                  </span>
-                ))}
-              </div>
+
+              {e.source === "pending" ? (
+                <div className="ai-steps">
+                  <span className="ai-step ai-step--pending">Behandlar...</span>
+                </div>
+              ) : (
+                <div className="ai-steps">
+                  {(e.revealedSteps ?? []).map((step) => (
+                    <span key={step} className={`ai-step ${STEP_TYPE[step] ?? ""}`}>
+                      {step}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ))
+        )}
+
+        {demoMode === "manual" && isWaiting && (
+          <p className="demo-hint">Tryck Space för nästa steg</p>
         )}
       </div>
 
