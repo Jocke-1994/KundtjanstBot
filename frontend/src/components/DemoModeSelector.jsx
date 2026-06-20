@@ -10,7 +10,7 @@ const DELAYS = [
   { value: 10000, label: "10 sek" },
 ];
 
-export default function DemoModeSelector({ mode, onModeChange, delay, onDelayChange }) {
+export default function DemoModeSelector({ mode, onModeChange, delay, onDelayChange, onSimulate }) {
   return (
     <div className="demo-toolbar">
       <span className="demo-toolbar-label">Demo-läge</span>
@@ -36,6 +36,9 @@ export default function DemoModeSelector({ mode, onModeChange, delay, onDelayCha
           ))}
         </select>
       )}
+      <button className="demo-btn demo-btn--simulate" onClick={onSimulate}>
+        Simulera
+      </button>
     </div>
   );
 }

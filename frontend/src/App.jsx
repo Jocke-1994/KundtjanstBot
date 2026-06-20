@@ -58,6 +58,20 @@ function App() {
     setPendingAnswer(null);
   }, []);
 
+  const MOCK_KB = {
+    question: "Kan jag behålla mitt nummer om jag byter till Telenor?",
+    reply: "Ja, det kan du. Det kallas nummerportering. Du anger att du vill porta ditt nuvarande nummer när du beställer ett abonnemang hos Telenor. Numret är aktivt hos Telenor senast en arbetsdag efter att det överlämnas från din nuvarande operatör. Kontrollera om du har bindningstid kvar hos din nuvarande operatör innan du byter.",
+    source: "kb",
+    latencyMs: 38,
+    tokensIn: null,
+    tokensOut: null,
+  };
+
+  const handleSimulate = useCallback(() => {
+    handleMessageSent(MOCK_KB.question);
+    setTimeout(() => handleApiResponse(MOCK_KB, MOCK_KB.question), 400);
+  }, [handleMessageSent, handleApiResponse]);
+
   // Keyboard-lyssnare för manual-läge
   useEffect(() => {
     if (demoMode !== "manual") return;
@@ -78,6 +92,7 @@ function App() {
         onModeChange={setDemoMode}
         delay={slowDelay}
         onDelayChange={setSlowDelay}
+        onSimulate={handleSimulate}
       />
       <div className="app-layout">
         <div className="panel panel-chat">
