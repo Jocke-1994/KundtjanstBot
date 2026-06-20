@@ -15,19 +15,104 @@ body {
   height: 100vh;
 }
 
+/* ── App-wrapper ── */
+
+.app-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── Demo-toolbar ── */
+
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: #1a1a2e;
+  border-bottom: 1px solid #2e2e4e;
+  flex-shrink: 0;
+  height: 42px;
+}
+
+.demo-toolbar-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+
+.demo-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.demo-btn {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid #3a3a5c;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaa;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.demo-btn:hover {
+  background: #2e2e4e;
+  color: #ddd;
+}
+
+.demo-btn--active {
+  background: #0066cc;
+  border-color: #0066cc;
+  color: #fff;
+}
+
+.delay-select {
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  border: 1px solid #3a3a5c;
+  border-radius: 6px;
+  background: #2e2e4e;
+  color: #ccc;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ── Demo-hint (manual-läge) ── */
+
+.demo-hint {
+  font-size: 0.78rem;
+  color: #0066cc;
+  font-style: italic;
+  padding: 6px 0 2px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
 /* ── Tre-kolumns layout ── */
 
 .app-layout {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   gap: 0;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   border-right: 1px solid #dde1e7;
   background: #fff;
@@ -314,6 +399,12 @@ body {
 .ai-step.miss    { color: #b57800; }
 .ai-step.ai      { color: #0066cc; }
 .ai-step.blocked { color: #c62828; }
+
+.ai-step--pending {
+  color: #999;
+  font-style: italic;
+  animation: pulse 1.2s ease-in-out infinite;
+}
 
 /* ── Kunskapsbas ── */
 
