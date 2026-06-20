@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
-export default function Chat({ onMetadata }) {
+export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,15 +12,25 @@ export default function Chat({ onMetadata }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Visa chattsvaret när demo-runnern är klar
+  useEffect(() => {
+    if (!pendingAnswer) return;
+    setMessages((prev) => [...prev, { role: "assistant", content: pendingAnswer.reply }]);
+    setLoading(false);
+    onAnswerConsumed?.();
+  }, [pendingAnswer, onAnswerConsumed]);
+
   const send = async () => {
     if (!input.trim() || loading) return;
 
-    const userMsg = { role: "user", content: input };
+    const question = input;
+    const userMsg = { role: "user", content: question };
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
-    const question = input;
     setInput("");
     setLoading(true);
+
+    onMessageSent?.(question);
 
     try {
       const res = await fetch(`${API_URL}/api/chat`, {
@@ -30,20 +40,12 @@ export default function Chat({ onMetadata }) {
       });
 
       const data = await res.json();
-      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
-      onMetadata?.({
-        question,
-        source: data.source,
-        latencyMs: data.latencyMs,
-        tokensIn: data.tokensIn,
-        tokensOut: data.tokensOut,
-      });
+      onApiResponse?.(data, question);
     } catch {
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: "Något gick fel, försök igen." },
       ]);
-    } finally {
       setLoading(false);
     }
   };
