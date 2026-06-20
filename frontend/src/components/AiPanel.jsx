@@ -8,11 +8,8 @@ export default function AiPanel({ events, demoMode, isWaiting }) {
   return (
     <div className="ai-panel">
       <div className="panel-header">
-        <span className="panel-title">AI-aktivitet</span>
+        <span className="panel-title">Händelseförlopp</span>
       </div>
-
-      {/* Övre halvan — händelseförlopp */}
-      <div className="ai-section-label">Händelseförlopp</div>
       <div className="ai-events">
         {events.length === 0 ? (
           <p className="ai-empty">Skicka en fråga för att se vad som händer här.</p>
@@ -50,8 +47,8 @@ export default function AiPanel({ events, demoMode, isWaiting }) {
         )}
       </div>
 
-      {/* Nedre halvan — AI-detaljer */}
-      <div className="ai-section-label ai-section-label--bottom">AI-detaljer</div>
+      {/* Nedre halvan — AI-aktivitet */}
+      <div className="ai-section-label ai-section-label--bottom">AI-aktivitet</div>
       <div className="ai-details">
         {!lastAiEvent ? (
           <p className="ai-empty">Inget AI-anrop ännu — svar har returnerats från KB.</p>
