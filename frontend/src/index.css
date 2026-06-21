@@ -308,6 +308,34 @@ body {
   cursor: not-allowed;
 }
 
+.mic-button {
+  padding: 9px 12px;
+  background: #f0f2f5;
+  color: #555;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.mic-button:hover:not(:disabled) {
+  background: #e0e4ea;
+  border-color: #aaa;
+}
+
+.mic-button--active {
+  background: #fce4ec;
+  border-color: #e53935;
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(229, 57, 53, 0); }
+}
+
 /* ── AI-panel ── */
 
 .ai-panel {
