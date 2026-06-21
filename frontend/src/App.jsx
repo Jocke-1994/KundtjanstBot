@@ -136,7 +136,7 @@ function App() {
     if (source === "ai") setKbRefresh((r) => r + 1);
 
     startQueue(allSteps, () => {
-      setPendingAnswer({ reply: data.reply });
+      setPendingAnswer({ reply: data.reply, source });
     });
   }, [startQueue]);
 

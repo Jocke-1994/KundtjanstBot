@@ -1,6 +1,6 @@
 import { STEP_TYPE } from "../hooks/useDemoRunner";
 
-const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
+const SOURCE_LABEL = { kb: "KB", ai: "Claude", ai_miss: "Claude", blocked: "Blockad" };
 
 export default function AiPanel({ events, demoMode, isWaiting }) {
   const lastAiEvent = events.find((e) => e.source === "ai" && e.revealedSteps?.length > 0);
