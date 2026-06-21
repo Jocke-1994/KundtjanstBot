@@ -10,6 +10,12 @@ const DELAYS = [
   { value: 10000, label: "10 sek" },
 ];
 
+const SCENARIOS = [
+  { id: "kb",      label: "KB-träff" },
+  { id: "ai",      label: "AI-träff" },
+  { id: "blocked", label: "Blockad" },
+];
+
 export default function DemoModeSelector({ mode, onModeChange, delay, onDelayChange, onSimulate }) {
   return (
     <div className="demo-toolbar">
@@ -36,9 +42,18 @@ export default function DemoModeSelector({ mode, onModeChange, delay, onDelayCha
           ))}
         </select>
       )}
-      <button className="demo-btn demo-btn--simulate" onClick={onSimulate}>
-        Simulera
-      </button>
+      <div className="demo-simulate-btns">
+        <span className="demo-toolbar-label">Simulera</span>
+        {SCENARIOS.map((s) => (
+          <button
+            key={s.id}
+            className="demo-btn demo-btn--simulate"
+            onClick={() => onSimulate(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
