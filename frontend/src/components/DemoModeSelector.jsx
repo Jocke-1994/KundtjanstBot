@@ -13,6 +13,7 @@ const DELAYS = [
 const SCENARIOS = [
   { id: "kb",      label: "KB-träff" },
   { id: "ai",      label: "AI-träff" },
+  { id: "ai_miss", label: "AI-miss" },
   { id: "blocked", label: "Blockad" },
 ];
 

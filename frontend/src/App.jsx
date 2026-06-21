@@ -7,6 +7,7 @@ import { useDemoRunner, STEPS, STEG_KB_SOK, STEG_KB_TRAFF, STEG_AI_SVAR } from "
 import {
   MOCK_KB_ENTRIES, MOCK_MATCH_INDEX,
   MOCK_AI_QUESTION, MOCK_AI_REPLY, MOCK_AI_NEW_ENTRY,
+  MOCK_AI_MISS_QUESTION, MOCK_AI_MISS_REPLY,
   MOCK_BLOCKED_QUESTION, MOCK_BLOCKED_REPLY,
 } from "./data/mockKb";
 
@@ -22,6 +23,11 @@ const MOCK_RESPONSES = {
     question: MOCK_AI_QUESTION,
     reply:    MOCK_AI_REPLY,
     source:   "ai",
+  },
+  ai_miss: {
+    question: MOCK_AI_MISS_QUESTION,
+    reply:    MOCK_AI_MISS_REPLY,
+    source:   "ai_miss",
   },
   blocked: {
     question: MOCK_BLOCKED_QUESTION,

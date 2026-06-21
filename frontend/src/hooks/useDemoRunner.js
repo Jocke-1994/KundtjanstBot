@@ -9,10 +9,12 @@ export const STEG_KB_TRAFF  = "Kunskapsbank — Träff hittades, skickar svar ti
 export const STEG_KB_MISS   = "Kunskapsbank — Träff hittades inte.";
 export const STEG_AI_SOK    = "AI — Skannar Telenor.se för svar.";
 export const STEG_AI_SVAR   = "AI — Hittade svar, sparar i KB, skickar svar till besökaren.";
+export const STEG_AI_MISS   = "AI — Hittade inte svar, skickar svar till besökaren.";
 
 export const STEPS = {
   kb:      [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_OK, STEG_KB_SOK, STEG_KB_TRAFF],
   ai:      [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_OK, STEG_KB_SOK, STEG_KB_MISS, STEG_AI_SOK, STEG_AI_SVAR],
+  ai_miss: [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_OK, STEG_KB_SOK, STEG_KB_MISS, STEG_AI_SOK, STEG_AI_MISS],
   blocked: [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_NEJ],
 };
 
@@ -26,6 +28,7 @@ export const STEP_TYPE = {
   [STEG_KB_MISS]:   "miss",
   [STEG_AI_SOK]:    "ai",
   [STEG_AI_SVAR]:   "ok",
+  [STEG_AI_MISS]:   "miss",
 };
 
 export function useDemoRunner({ mode, delayMs }) {
