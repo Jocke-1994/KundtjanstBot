@@ -419,6 +419,21 @@ body {
   animation: pulse 1.2s ease-in-out infinite;
 }
 
+/* ── KB sweeper ── */
+
+.kb-row--scanning {
+  background: #e3f0ff;
+  border-left-color: #0066cc;
+  transition: background 0.08s ease;
+}
+
+.kb-row--match {
+  background: #e8f5e9;
+  border-left-color: #2e7d32;
+  box-shadow: 0 0 0 2px #a5d6a7;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
 /* ── Kunskapsbas ── */
 
 .kb-panel {
