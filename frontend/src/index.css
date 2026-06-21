@@ -73,8 +73,14 @@ body {
   color: #fff;
 }
 
-.demo-btn--simulate {
+.demo-simulate-btns {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.demo-btn--simulate {
   background: #1a4a1a;
   border-color: #2e7d32;
   color: #81c784;

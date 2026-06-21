@@ -3,19 +3,38 @@ import Chat from "./components/Chat";
 import AiPanel from "./components/AiPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
 import DemoModeSelector from "./components/DemoModeSelector";
-import { useDemoRunner, STEPS, STEG_KB_SOK, STEG_KB_TRAFF } from "./hooks/useDemoRunner";
-import { MOCK_KB_ENTRIES, MOCK_MATCH_INDEX } from "./data/mockKb";
-
-const MOCK_RESPONSE = {
-  question: "Kan jag behålla mitt nummer om jag byter till Telenor?",
-  reply: "Ja, det kallas nummerportering. Du anger att du vill porta ditt nuvarande nummer när du beställer ett abonnemang hos Telenor. Numret är aktivt hos Telenor senast en arbetsdag efter att det överlämnas från din nuvarande operatör.",
-  source: "kb",
-  latencyMs: 38,
-  tokensIn: null,
-  tokensOut: null,
-};
+import { useDemoRunner, STEPS, STEG_KB_SOK, STEG_KB_TRAFF, STEG_AI_SVAR } from "./hooks/useDemoRunner";
+import {
+  MOCK_KB_ENTRIES, MOCK_MATCH_INDEX,
+  MOCK_AI_QUESTION, MOCK_AI_REPLY, MOCK_AI_NEW_ENTRY,
+  MOCK_AI_MISS_QUESTION, MOCK_AI_MISS_REPLY,
+  MOCK_BLOCKED_QUESTION, MOCK_BLOCKED_REPLY,
+} from "./data/mockKb";
 
 const SWEEP_INTERVAL_MS = 120;
+
+const MOCK_RESPONSES = {
+  kb: {
+    question: "Kan jag behålla mitt nummer om jag byter till Telenor?",
+    reply:    "Ja, det kallas nummerportering. Du anger att du vill porta ditt nuvarande nummer när du beställer ett abonnemang hos Telenor. Numret är aktivt hos Telenor senast en arbetsdag efter att det överlämnas från din nuvarande operatör.",
+    source:   "kb",
+  },
+  ai: {
+    question: MOCK_AI_QUESTION,
+    reply:    MOCK_AI_REPLY,
+    source:   "ai",
+  },
+  ai_miss: {
+    question: MOCK_AI_MISS_QUESTION,
+    reply:    MOCK_AI_MISS_REPLY,
+    source:   "ai_miss",
+  },
+  blocked: {
+    question: MOCK_BLOCKED_QUESTION,
+    reply:    MOCK_BLOCKED_REPLY,
+    source:   "blocked",
+  },
+};
 
 function App() {
   const [demoMode, setDemoMode] = useState("auto");
@@ -25,7 +44,8 @@ function App() {
   const [kbRefresh, setKbRefresh] = useState(0);
 
   // KB-sweeper state
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [simulationScenario, setSimulationScenario] = useState(null);
+  const [mockKbEntries, setMockKbEntries] = useState(null);
   const [kbScanIndex, setKbScanIndex] = useState(null);
   const [kbMatchFound, setKbMatchFound] = useState(false);
   const sweepTimerRef = useRef(null);
@@ -46,35 +66,54 @@ function App() {
     });
   }, [revealedSteps]);
 
-  // Styr KB-sweeper baserat på avslöjat steg
+  // Styr KB-sweeper baserat på avslöjat steg och aktivt scenario
   useEffect(() => {
-    if (!isSimulating) return;
+    if (!simulationScenario || simulationScenario === "blocked") return;
     const last = revealedSteps[revealedSteps.length - 1];
 
     if (last === STEG_KB_SOK) {
-      // Starta sweep från rad 0 upp till matchande rad
       clearInterval(sweepTimerRef.current);
       setKbScanIndex(0);
       setKbMatchFound(false);
+
+      const isKb      = simulationScenario === "kb";
+      const stopAt    = isKb ? MOCK_MATCH_INDEX : null;
+      const totalRows = MOCK_KB_ENTRIES.length;
       let current = 0;
+
       sweepTimerRef.current = setInterval(() => {
         current += 1;
-        if (current >= MOCK_MATCH_INDEX) {
+        if (stopAt !== null && current >= stopAt) {
+          // KB-träff: stanna på matchande rad
           clearInterval(sweepTimerRef.current);
-          setKbScanIndex(MOCK_MATCH_INDEX);
+          setKbScanIndex(stopAt);
+        } else if (stopAt === null && current >= totalRows) {
+          // AI-scenario: sweepern når slutet utan träff
+          clearInterval(sweepTimerRef.current);
+          setKbScanIndex(null);
         } else {
           setKbScanIndex(current);
         }
       }, SWEEP_INTERVAL_MS);
+
     } else if (last === STEG_KB_TRAFF) {
       clearInterval(sweepTimerRef.current);
       setKbScanIndex(MOCK_MATCH_INDEX);
       setKbMatchFound(true);
+
+    } else if (last === STEG_AI_SVAR) {
+      // AI besvarade frågan — lägg till ny post i KB-panelen
+      setMockKbEntries((prev) => {
+        if (!prev) return prev;
+        if (prev.some((e) => e.question === MOCK_AI_NEW_ENTRY.question)) return prev;
+        return [...prev, MOCK_AI_NEW_ENTRY];
+      });
     }
-  }, [revealedSteps, isSimulating]);
+  }, [revealedSteps, simulationScenario]);
 
   const handleMessageSent = useCallback((question) => {
     reset();
+    clearInterval(sweepTimerRef.current);
     setKbScanIndex(null);
     setKbMatchFound(false);
     setEvents((prev) => [
@@ -83,8 +122,8 @@ function App() {
     ]);
   }, [reset]);
 
-  const handleApiResponse = useCallback((data, question) => {
-    const source = data.source ?? "blocked";
+  const handleApiResponse = useCallback((data) => {
+    const source   = data.source ?? "blocked";
     const allSteps = STEPS[source] ?? [];
 
     setEvents((prev) => {
@@ -105,10 +144,12 @@ function App() {
     setPendingAnswer(null);
   }, []);
 
-  const handleSimulate = useCallback(() => {
-    setIsSimulating(true);
-    handleMessageSent(MOCK_RESPONSE.question);
-    setTimeout(() => handleApiResponse(MOCK_RESPONSE, MOCK_RESPONSE.question), 400);
+  const handleSimulate = useCallback((scenario) => {
+    setSimulationScenario(scenario);
+    setMockKbEntries([...MOCK_KB_ENTRIES]);
+    const mock = MOCK_RESPONSES[scenario];
+    handleMessageSent(mock.question);
+    setTimeout(() => handleApiResponse(mock), 400);
   }, [handleMessageSent, handleApiResponse]);
 
   // Keyboard-lyssnare för manual-läge
@@ -151,7 +192,7 @@ function App() {
         <div className="panel panel-kb">
           <KnowledgeBase
             refreshTrigger={kbRefresh}
-            mockData={isSimulating ? MOCK_KB_ENTRIES : null}
+            mockData={mockKbEntries}
             scanIndex={kbScanIndex}
             matchFound={kbMatchFound}
           />
