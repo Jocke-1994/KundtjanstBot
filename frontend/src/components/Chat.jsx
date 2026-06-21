@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
@@ -14,6 +15,12 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
+
+  const handleTranscript = useCallback((text) => {
+    setInput((prev) => prev ? `${prev} ${text}` : text);
+  }, []);
+
+  const { isListening, isSupported, toggle } = useSpeechRecognition(handleTranscript);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -94,6 +101,16 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
           placeholder="Skriv din fråga här..."
           disabled={loading}
         />
+        {isSupported && (
+          <button
+            className={`mic-button${isListening ? " mic-button--active" : ""}`}
+            onClick={toggle}
+            disabled={loading}
+            title={isListening ? "Stoppa inspelning" : "Tala din fråga"}
+          >
+            🎤
+          </button>
+        )}
         <button onClick={send} disabled={loading}>Skicka</button>
       </div>
     </div>
