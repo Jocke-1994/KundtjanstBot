@@ -3,26 +3,15 @@ import { useState, useEffect } from "react";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 const LEVEL_TITLE = { B: "Bekräftad", R: "Rimlig", H: "Hänvisa", AI: "AI-genererat" };
 
-export default function KnowledgeBase({ refreshTrigger, mockData, scanIndex, matchFound }) {
+export default function KnowledgeBase({ refreshTrigger }) {
   const [entries, setEntries] = useState([]);
 
   useEffect(() => {
-    if (mockData) {
-      setEntries(mockData);
-      return;
-    }
     fetch(`${API_URL}/api/kb`)
       .then((r) => r.json())
       .then(setEntries)
       .catch(() => {});
-  }, [refreshTrigger, mockData]);
-
-  const rowClass = (flatIndex) => {
-    if (flatIndex === scanIndex) {
-      return matchFound ? " kb-row--match" : " kb-row--scanning";
-    }
-    return "";
-  };
+  }, [refreshTrigger]);
 
   // Platta ut entries till en indexerbar lista för scanning
   let flatIndex = 0;
@@ -42,7 +31,7 @@ export default function KnowledgeBase({ refreshTrigger, mockData, scanIndex, mat
           <div key={category} className="kb-topic">
             <h3 className="kb-topic-title">{category}</h3>
             {items.map((item) => (
-              <div key={item.flatIndex} className={`kb-qa${item.level === "AI" ? " kb-qa--ai" : ""}${rowClass(item.flatIndex)}`}>
+              <div key={item.flatIndex} className={`kb-qa${item.level === "AI" ? " kb-qa--ai" : ""}`}>
                 <div className="kb-question">{item.question}</div>
                 <div className="kb-answer">
                   <span className={`kb-badge ${item.level}`} title={LEVEL_TITLE[item.level]}>
