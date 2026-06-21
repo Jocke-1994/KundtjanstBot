@@ -73,6 +73,18 @@ body {
   color: #fff;
 }
 
+.demo-btn--simulate {
+  margin-left: auto;
+  background: #1a4a1a;
+  border-color: #2e7d32;
+  color: #81c784;
+}
+
+.demo-btn--simulate:hover {
+  background: #2e7d32;
+  color: #fff;
+}
+
 .delay-select {
   padding: 3px 8px;
   font-size: 0.78rem;
