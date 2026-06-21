@@ -20,9 +20,12 @@ const MOCK_RESPONSES = {
     source:   "kb",
   },
   ai: {
-    question: MOCK_AI_QUESTION,
-    reply:    MOCK_AI_REPLY,
-    source:   "ai",
+    question:  MOCK_AI_QUESTION,
+    reply:     MOCK_AI_REPLY,
+    source:    "ai",
+    latencyMs: 2840,
+    tokensIn:  312,
+    tokensOut: 75,
   },
   ai_miss: {
     question: MOCK_AI_MISS_QUESTION,
@@ -45,6 +48,7 @@ function App() {
 
   // KB-sweeper state
   const [simulationScenario, setSimulationScenario] = useState(null);
+  const [simulatedUserMessage, setSimulatedUserMessage] = useState(null);
   const [mockKbEntries, setMockKbEntries] = useState(null);
   const [kbScanIndex, setKbScanIndex] = useState(null);
   const [kbMatchFound, setKbMatchFound] = useState(false);
@@ -126,10 +130,11 @@ function App() {
     const source   = data.source ?? "blocked";
     const allSteps = STEPS[source] ?? [];
 
+    const { latencyMs, tokensIn, tokensOut } = data;
     setEvents((prev) => {
       if (prev.length === 0) return prev;
       const updated = [...prev];
-      updated[0] = { ...updated[0], source, allSteps, revealedSteps: [] };
+      updated[0] = { ...updated[0], source, allSteps, revealedSteps: [], latencyMs, tokensIn, tokensOut };
       return updated;
     });
 
@@ -149,7 +154,11 @@ function App() {
     setMockKbEntries([...MOCK_KB_ENTRIES]);
     const mock = MOCK_RESPONSES[scenario];
     handleMessageSent(mock.question);
-    setTimeout(() => handleApiResponse(mock), 400);
+    setSimulatedUserMessage(mock.question);
+    setTimeout(() => {
+      setSimulatedUserMessage(null);
+      handleApiResponse(mock);
+    }, 400);
   }, [handleMessageSent, handleApiResponse]);
 
   // Keyboard-lyssnare för manual-läge
@@ -184,6 +193,7 @@ function App() {
             onApiResponse={handleApiResponse}
             pendingAnswer={pendingAnswer}
             onAnswerConsumed={handleAnswerConsumed}
+            simulatedUserMessage={simulatedUserMessage}
           />
         </div>
         <div className="panel panel-ai">

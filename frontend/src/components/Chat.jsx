@@ -9,7 +9,7 @@ function msgClass(m) {
   return "assistant";
 }
 
-export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed }) {
+export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed, simulatedUserMessage }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,6 +18,12 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (!simulatedUserMessage) return;
+    setMessages((prev) => [...prev, { role: "user", content: simulatedUserMessage }]);
+    setLoading(true);
+  }, [simulatedUserMessage]);
 
   useEffect(() => {
     if (!pendingAnswer) return;
