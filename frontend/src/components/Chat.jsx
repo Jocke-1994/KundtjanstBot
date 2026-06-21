@@ -2,6 +2,13 @@ import { useState, useRef, useEffect } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
+function msgClass(m) {
+  if (m.role !== "assistant") return m.role;
+  if (m.source === "blocked") return "assistant message--blocked";
+  if (m.source === "ai_miss") return "assistant message--miss";
+  return "assistant";
+}
+
 export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -12,10 +19,12 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Visa chattsvaret när demo-runnern är klar
   useEffect(() => {
     if (!pendingAnswer) return;
-    setMessages((prev) => [...prev, { role: "assistant", content: pendingAnswer.reply }]);
+    setMessages((prev) => [
+      ...prev,
+      { role: "assistant", content: pendingAnswer.reply, source: pendingAnswer.source },
+    ]);
     setLoading(false);
     onAnswerConsumed?.();
   }, [pendingAnswer, onAnswerConsumed]);
@@ -58,11 +67,17 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
       </div>
       <div className="chat-messages">
         {messages.map((m, i) => (
-          <div key={i} className={`message ${m.role}`}>
+          <div key={i} className={`message ${msgClass(m)}`}>
             {m.content}
           </div>
         ))}
-        {loading && <div className="message assistant loading">...</div>}
+        {loading && (
+          <div className="message assistant">
+            <span className="typing-indicator">
+              <span /><span /><span />
+            </span>
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
       <div className="chat-input">
