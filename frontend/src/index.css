@@ -406,6 +406,7 @@ body {
   left: 3px;
 }
 
+.ai-step.info    { color: #555; }
 .ai-step.ok      { color: #2e7d32; }
 .ai-step.kb      { color: #2e7d32; }
 .ai-step.miss    { color: #b57800; }

@@ -1,19 +1,31 @@
 import { useState, useRef, useCallback } from "react";
 
+const STEG_BESOKARE  = "Besökaren skickar meddelande.";
+const STEG_VAL_CHECK = "Validering — Systemet kontrollerar meddelandet för skydd mot innehåll, längd och prompt injection.";
+const STEG_VAL_OK    = "Validering — OK.";
+const STEG_VAL_NEJ   = "Validering — Blockerat.";
+const STEG_KB_SOK    = "Kunskapsbank — Söker i kunskapsbank för svar.";
+const STEG_KB_TRAFF  = "Kunskapsbank — Träff hittades, skickar svar till besökaren.";
+const STEG_KB_MISS   = "Kunskapsbank — Träff hittades inte.";
+const STEG_AI_SOK    = "AI — Skannar Telenor.se för svar.";
+const STEG_AI_SVAR   = "AI — Hittade svar, sparar i KB, skickar svar till besökaren.";
+
 export const STEPS = {
-  kb:      ["Validering: OK", "KB-sökning: Träff hittad", "Svar returnerat från KB"],
-  ai:      ["Validering: OK", "KB-sökning: Ingen träff", "Skickad till Claude API", "Svar sparat i KB"],
-  blocked: ["Validering: Nekad"],
+  kb:      [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_OK, STEG_KB_SOK, STEG_KB_TRAFF],
+  ai:      [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_OK, STEG_KB_SOK, STEG_KB_MISS, STEG_AI_SOK, STEG_AI_SVAR],
+  blocked: [STEG_BESOKARE, STEG_VAL_CHECK, STEG_VAL_NEJ],
 };
 
 export const STEP_TYPE = {
-  "Validering: OK":             "ok",
-  "Validering: Nekad":          "blocked",
-  "KB-sökning: Träff hittad":   "kb",
-  "KB-sökning: Ingen träff":    "miss",
-  "Skickad till Claude API":    "ai",
-  "Svar returnerat från KB":    "ok",
-  "Svar sparat i KB":           "ok",
+  [STEG_BESOKARE]:  "info",
+  [STEG_VAL_CHECK]: "info",
+  [STEG_VAL_OK]:    "ok",
+  [STEG_VAL_NEJ]:   "blocked",
+  [STEG_KB_SOK]:    "info",
+  [STEG_KB_TRAFF]:  "kb",
+  [STEG_KB_MISS]:   "miss",
+  [STEG_AI_SOK]:    "ai",
+  [STEG_AI_SVAR]:   "ok",
 };
 
 export function useDemoRunner({ mode, delayMs }) {
