@@ -17,34 +17,37 @@ function truncate(str, n) {
 export default function LogPanel({ refreshTrigger, token }) {
   const [logs, setLogs] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const tokenRef = useRef(token);
   tokenRef.current = token;
 
+  const fetchLogs = (currentToken) => {
+    fetch(`${API_URL}/api/log`, {
+      headers: { "X-Admin-Token": currentToken ?? tokenRef.current },
+    })
+      .then((r) => {
+        if (r.status === 401) {
+          setSessionExpired(true);
+          return Promise.reject("unauthorized");
+        }
+        setSessionExpired(false);
+        return r.ok ? r.json() : Promise.reject("error");
+      })
+      .then(setLogs)
+      .catch(() => {});
+  };
+
   useEffect(() => {
     if (!token) return;
-
-    const fetchLogs = () => {
-      fetch(`${API_URL}/api/log`, {
-        headers: { "X-Admin-Token": tokenRef.current },
-      })
-        .then((r) => (r.ok ? r.json() : []))
-        .then(setLogs)
-        .catch(() => {});
-    };
-
-    fetchLogs();
-    const id = setInterval(fetchLogs, POLL_INTERVAL_MS);
+    setSessionExpired(false);
+    fetchLogs(token);
+    const id = setInterval(() => fetchLogs(), POLL_INTERVAL_MS);
     return () => clearInterval(id);
   }, [token]);
 
   useEffect(() => {
     if (!token || refreshTrigger === 0) return;
-    fetch(`${API_URL}/api/log`, {
-      headers: { "X-Admin-Token": token },
-    })
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setLogs)
-      .catch(() => {});
+    fetchLogs(token);
   }, [refreshTrigger, token]);
 
   const toggle = (id) => setExpandedId((prev) => (prev === id ? null : id));
@@ -53,10 +56,18 @@ export default function LogPanel({ refreshTrigger, token }) {
     <div className="log-panel">
       <div className="log-header">
         <span className="log-title">Logg</span>
-        <span className="log-count">{logs.length} poster</span>
+        <span className="log-count">
+          {sessionExpired
+            ? "Session utgången — ladda om sidan"
+            : `${logs.length} poster`}
+        </span>
       </div>
       <div className="log-table-wrap">
-        {logs.length === 0 ? (
+        {sessionExpired ? (
+          <p className="log-empty log-empty--warn">
+            Admin-sessionen har gått ut (backend omstartades). Ladda om sidan och logga in igen.
+          </p>
+        ) : logs.length === 0 ? (
           <p className="log-empty">Inga loggposter ännu — skicka en fråga.</p>
         ) : (
           <table className="log-table">
