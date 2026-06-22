@@ -28,16 +28,19 @@ export default function AdminView() {
   logHeightRef.current = logHeight;
 
   useEffect(() => {
-    const onMouseMove = (e) => {
+    const getY = (e) => e.touches ? e.touches[0].clientY : e.clientY;
+
+    const onMove = (e) => {
       if (!isDragging.current) return;
-      const delta = dragStartY.current - e.clientY;
+      if (e.cancelable) e.preventDefault();
+      const delta = dragStartY.current - getY(e);
       const wrapperH = wrapperRef.current?.clientHeight ?? window.innerHeight;
-      const maxH = wrapperH - 36 - 6; // adminBar + handle
+      const maxH = wrapperH - 36 - 6;
       const newH = Math.max(MIN_LOG_HEIGHT, Math.min(maxH, dragStartHeight.current + delta));
       setLogHeight(newH);
     };
 
-    const onMouseUp = () => {
+    const onEnd = () => {
       if (!isDragging.current) return;
       isDragging.current = false;
       document.body.style.cursor = "";
@@ -45,20 +48,27 @@ export default function AdminView() {
       localStorage.setItem("admin_log_height", String(logHeightRef.current));
     };
 
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onEnd);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onEnd);
     };
   }, []);
 
   const startDrag = (e) => {
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     isDragging.current = true;
-    dragStartY.current = e.clientY;
+    dragStartY.current = clientY;
     dragStartHeight.current = logHeightRef.current;
-    document.body.style.cursor = "ns-resize";
-    document.body.style.userSelect = "none";
+    if (!e.touches) {
+      document.body.style.cursor = "ns-resize";
+      document.body.style.userSelect = "none";
+    }
   };
 
   const { revealedSteps, startQueue, reset } = useDemoRunner({ mode: "auto" });
@@ -136,7 +146,7 @@ export default function AdminView() {
           <KnowledgeBase refreshTrigger={kbRefresh} />
         </div>
       </div>
-      <div className="log-resize-handle" onMouseDown={startDrag} />
+      <div className="log-resize-handle" onMouseDown={startDrag} onTouchStart={startDrag} />
       <div style={{ height: logHeight, flexShrink: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <LogPanel refreshTrigger={logRefresh} token={token} onSessionExpired={handleSessionExpired} />
       </div>
