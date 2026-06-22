@@ -1,33 +1,41 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Backend.Data;
 using Backend.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services;
 
 public class KnowledgeBaseService
 {
-    private readonly string _filePath;
+    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly ILogger<KnowledgeBaseService> _logger;
-    private List<KbEntry> _entries;
+    private List<KbEntry> _cache;
     private readonly object _lock = new();
 
-    public KnowledgeBaseService(IWebHostEnvironment env, IConfiguration config, ILogger<KnowledgeBaseService> logger)
+    public KnowledgeBaseService(IDbContextFactory<AppDbContext> dbFactory, IWebHostEnvironment env, ILogger<KnowledgeBaseService> logger)
     {
+        _dbFactory = dbFactory;
         _logger = logger;
-        var dataDir = config["DATA_DIR"] ?? Path.Combine(env.ContentRootPath, "Data");
-        Directory.CreateDirectory(dataDir);
-        _filePath = Path.Combine(dataDir, "kb.json");
 
-        // Om volume är tom: kopiera seed-filen från imagen så KB inte börjar tomt
-        var seedPath = Path.Combine(env.ContentRootPath, "Data", "kb.json");
-        if (!File.Exists(_filePath) && _filePath != seedPath && File.Exists(seedPath))
+        using var db = _dbFactory.CreateDbContext();
+
+        if (!db.KbEntries.Any())
         {
-            File.Copy(seedPath, _filePath);
-            _logger.LogInformation("KB: seed-fil kopierad till {Path}", _filePath);
+            var seedPath = Path.Combine(env.ContentRootPath, "Data", "kb.json");
+            if (File.Exists(seedPath))
+            {
+                var json = File.ReadAllText(seedPath, System.Text.Encoding.UTF8);
+                var entries = JsonSerializer.Deserialize<List<KbEntry>>(json,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+                foreach (var e in entries) { e.Id = 0; db.KbEntries.Add(e); }
+                db.SaveChanges();
+                _logger.LogInformation("KB: {Count} poster seedade från {Path}", entries.Count, seedPath);
+            }
         }
 
-        _entries = Load();
-        _logger.LogInformation("KnowledgeBaseService laddad med {Count} poster från {Path}", _entries.Count, _filePath);
+        _cache = [.. db.KbEntries];
+        _logger.LogInformation("KnowledgeBaseService laddad med {Count} poster", _cache.Count);
     }
 
     public KbEntry? FindEntry(string question)
@@ -37,14 +45,10 @@ public class KnowledgeBaseService
         {
             KbEntry? best = null;
             int bestDist = int.MaxValue;
-            foreach (var entry in _entries)
+            foreach (var entry in _cache)
             {
                 var dist = EditDistance(normalized, Normalize(entry.Question));
-                if (dist <= 2 && dist < bestDist)
-                {
-                    best = entry;
-                    bestDist = dist;
-                }
+                if (dist <= 2 && dist < bestDist) { best = entry; bestDist = dist; }
             }
             return best;
         }
@@ -52,30 +56,17 @@ public class KnowledgeBaseService
 
     public void AddEntry(string question, string answer)
     {
-        lock (_lock)
-        {
-            _entries.Add(new KbEntry { Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" });
-            Save();
-        }
+        var entry = new KbEntry { Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };
+        using var db = _dbFactory.CreateDbContext();
+        db.KbEntries.Add(entry);
+        db.SaveChanges();
+        lock (_lock) _cache.Add(entry);
         _logger.LogInformation("KB: ny post sparad — {Question}", question);
     }
 
     public List<KbEntry> GetAll()
     {
-        lock (_lock) { return _entries.ToList(); }
-    }
-
-    private List<KbEntry> Load()
-    {
-        if (!File.Exists(_filePath)) return new();
-        var json = File.ReadAllText(_filePath, System.Text.Encoding.UTF8);
-        return JsonSerializer.Deserialize<List<KbEntry>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
-    }
-
-    private void Save()
-    {
-        var json = JsonSerializer.Serialize(_entries, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-        File.WriteAllText(_filePath, json, System.Text.Encoding.UTF8);
+        lock (_lock) return [.. _cache];
     }
 
     private static string Normalize(string s) =>
