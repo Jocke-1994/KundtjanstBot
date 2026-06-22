@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Backend.Models;
 
 namespace Backend.Services;
@@ -5,9 +6,20 @@ namespace Backend.Services;
 public class ConversationLogService
 {
     private const int MaxEntries = 200;
-    private readonly List<ConversationLog> _logs = [];
+    private readonly string _filePath;
+    private readonly ILogger<ConversationLogService> _logger;
+    private readonly List<ConversationLog> _logs;
     private readonly object _lock = new();
-    private int _nextId = 1;
+    private int _nextId;
+
+    public ConversationLogService(IWebHostEnvironment env, ILogger<ConversationLogService> logger)
+    {
+        _logger = logger;
+        _filePath = Path.Combine(env.ContentRootPath, "Data", "logs.json");
+        _logs = Load();
+        _nextId = _logs.Count > 0 ? _logs.Max(l => l.Id) + 1 : 1;
+        _logger.LogInformation("ConversationLogService laddad med {Count} poster", _logs.Count);
+    }
 
     public void Add(ConversationLog log)
     {
@@ -17,6 +29,7 @@ public class ConversationLogService
             _logs.Insert(0, log);
             if (_logs.Count > MaxEntries)
                 _logs.RemoveAt(_logs.Count - 1);
+            Save();
         }
     }
 
@@ -24,5 +37,23 @@ public class ConversationLogService
     {
         lock (_lock)
             return [.. _logs];
+    }
+
+    private List<ConversationLog> Load()
+    {
+        if (!File.Exists(_filePath)) return [];
+        var json = File.ReadAllText(_filePath, System.Text.Encoding.UTF8);
+        return JsonSerializer.Deserialize<List<ConversationLog>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+    }
+
+    private void Save()
+    {
+        var json = JsonSerializer.Serialize(_logs, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
+        File.WriteAllText(_filePath, json, System.Text.Encoding.UTF8);
     }
 }
