@@ -630,10 +630,33 @@ body {
 
 /* ── Logg-panel ── */
 
-.log-panel {
+.log-resize-handle {
+  height: 6px;
   flex-shrink: 0;
-  height: 210px;
-  border-top: 2px solid #dde1e7;
+  background: #dde1e7;
+  cursor: ns-resize;
+  position: relative;
+  transition: background 0.15s;
+}
+
+.log-resize-handle:hover {
+  background: #0066cc;
+}
+
+.log-resize-handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+}
+
+.log-panel {
+  height: 100%;
   background: #fff;
   display: flex;
   flex-direction: column;

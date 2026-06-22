@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Chat from "../components/Chat";
 import AiPanel from "../components/AiPanel";
 import KnowledgeBase from "../components/KnowledgeBase";
@@ -6,12 +6,60 @@ import LogPanel from "../components/LogPanel";
 import AdminPinModal from "../components/AdminPinModal";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
+const MIN_LOG_HEIGHT = 40;
+const DEFAULT_LOG_HEIGHT = 210;
+
 export default function AdminView() {
   const [token, setToken] = useState(() => sessionStorage.getItem("admin_token") ?? "");
   const [events, setEvents] = useState([]);
   const [pendingAnswer, setPendingAnswer] = useState(null);
   const [kbRefresh, setKbRefresh] = useState(0);
   const [logRefresh, setLogRefresh] = useState(0);
+  const [logHeight, setLogHeight] = useState(() => {
+    const saved = localStorage.getItem("admin_log_height");
+    return saved ? parseInt(saved, 10) : DEFAULT_LOG_HEIGHT;
+  });
+
+  const wrapperRef = useRef(null);
+  const isDragging = useRef(false);
+  const dragStartY = useRef(0);
+  const dragStartHeight = useRef(0);
+  const logHeightRef = useRef(logHeight);
+  logHeightRef.current = logHeight;
+
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      if (!isDragging.current) return;
+      const delta = dragStartY.current - e.clientY;
+      const wrapperH = wrapperRef.current?.clientHeight ?? window.innerHeight;
+      const maxH = wrapperH - 36 - 6; // adminBar + handle
+      const newH = Math.max(MIN_LOG_HEIGHT, Math.min(maxH, dragStartHeight.current + delta));
+      setLogHeight(newH);
+    };
+
+    const onMouseUp = () => {
+      if (!isDragging.current) return;
+      isDragging.current = false;
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      localStorage.setItem("admin_log_height", String(logHeightRef.current));
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    };
+  }, []);
+
+  const startDrag = (e) => {
+    isDragging.current = true;
+    dragStartY.current = e.clientY;
+    dragStartHeight.current = logHeightRef.current;
+    document.body.style.cursor = "ns-resize";
+    document.body.style.userSelect = "none";
+  };
 
   const { revealedSteps, startQueue, reset } = useDemoRunner({ mode: "auto" });
 
@@ -62,7 +110,7 @@ export default function AdminView() {
   }
 
   return (
-    <div className="app-wrapper">
+    <div className="app-wrapper" ref={wrapperRef}>
       <div className="admin-bar">
         <span className="admin-bar-label">Admin</span>
         <a href="/" className="admin-bar-link">Gå till chattvy</a>
@@ -83,7 +131,10 @@ export default function AdminView() {
           <KnowledgeBase refreshTrigger={kbRefresh} />
         </div>
       </div>
-      <LogPanel refreshTrigger={logRefresh} token={token} />
+      <div className="log-resize-handle" onMouseDown={startDrag} />
+      <div style={{ height: logHeight, flexShrink: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <LogPanel refreshTrigger={logRefresh} token={token} />
+      </div>
     </div>
   );
 }
