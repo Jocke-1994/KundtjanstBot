@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
+const POLL_INTERVAL_MS = 5000;
 
 const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
 
@@ -15,9 +16,29 @@ function truncate(str, n) {
 
 export default function LogPanel({ refreshTrigger, token }) {
   const [logs, setLogs] = useState([]);
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
 
   useEffect(() => {
     if (!token) return;
+
+    const fetchLogs = () => {
+      fetch(`${API_URL}/api/log`, {
+        headers: { "X-Admin-Token": tokenRef.current },
+      })
+        .then((r) => (r.ok ? r.json() : []))
+        .then(setLogs)
+        .catch(() => {});
+    };
+
+    fetchLogs();
+    const id = setInterval(fetchLogs, POLL_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [token]);
+
+  // Omedelbar uppdatering när admin själv skickar en fråga
+  useEffect(() => {
+    if (!token || refreshTrigger === 0) return;
     fetch(`${API_URL}/api/log`, {
       headers: { "X-Admin-Token": token },
     })
