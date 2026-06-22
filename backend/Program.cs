@@ -8,6 +8,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ClaudeService>();
 builder.Services.AddSingleton<KnowledgeBaseService>();
 builder.Services.AddSingleton<InputValidationService>();
+builder.Services.AddSingleton<ConversationLogService>();
 builder.Services.AddHealthChecks();
 
 builder.Services.AddRateLimiter(options =>

@@ -2,12 +2,14 @@ import { useState, useEffect, useCallback } from "react";
 import Chat from "../components/Chat";
 import AiPanel from "../components/AiPanel";
 import KnowledgeBase from "../components/KnowledgeBase";
+import LogPanel from "../components/LogPanel";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 export default function AdminView() {
   const [events, setEvents] = useState([]);
   const [pendingAnswer, setPendingAnswer] = useState(null);
   const [kbRefresh, setKbRefresh] = useState(0);
+  const [logRefresh, setLogRefresh] = useState(0);
 
   const { revealedSteps, startQueue, reset } = useDemoRunner({ mode: "auto" });
 
@@ -42,6 +44,7 @@ export default function AdminView() {
     });
 
     if (source === "ai") setKbRefresh((r) => r + 1);
+    setLogRefresh((r) => r + 1);
 
     startQueue(allSteps, () => {
       setPendingAnswer({ reply: data.reply, source });
@@ -74,6 +77,7 @@ export default function AdminView() {
           <KnowledgeBase refreshTrigger={kbRefresh} />
         </div>
       </div>
+      <LogPanel refreshTrigger={logRefresh} />
     </div>
   );
 }
