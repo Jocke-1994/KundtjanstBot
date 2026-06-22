@@ -37,7 +37,6 @@ export default function LogPanel({ refreshTrigger, token, onSessionExpired }) {
 
   useEffect(() => {
     if (!token) return;
-    setSessionExpired(false);
     fetchLogs(token);
     const id = setInterval(() => fetchLogs(), POLL_INTERVAL_MS);
     return () => clearInterval(id);
