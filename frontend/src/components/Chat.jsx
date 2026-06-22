@@ -69,8 +69,9 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   return (
     <div className="chat-container">
       <div className="chat-header">
-        <h1>Hur kan jag stå till tjänst?</h1>
+        <h1>Telenors kundtjänstbot</h1>
         <p>Fråga mig om nummerportering, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
+        <p className="chat-header-disclaimer">OBS: Boten kan ha fel. Informationen kontrolleras och uppdateras regelbundet.</p>
       </div>
       <div className="chat-messages">
         {messages.map((m, i) => (
