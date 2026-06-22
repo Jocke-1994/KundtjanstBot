@@ -11,6 +11,19 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-22 (session 10)
+- fix: systemprompt-prioritet — självbetjäning (app/webb) före telefon i SPÄRRA SIM, AVSLUTA ABONNEMANG, KONTAKTA KUNDTJÄNST (PR #93)
+- feat: expanderbara logg-rader — klick på rad visar full fråga och svar (PR #94)
+- feat: dragbar logg-panel med localStorage — dra handtag upp/ned, höjd sparas (PR #96)
+- fix: logg-poll rensar inte loggen vid 401/nätverksfel (PR #98)
+- fix: PIN-modal visas automatiskt vid utgången session — onSessionExpired-callback (PR #100)
+- fix: överblivet setSessionExpired-anrop kraschade admin-sidan (PR #101, hotfix)
+- feat: PostgreSQL via EF Core — Npgsql 10, AppDbContext, IDbContextFactory, EnsureCreated, KB seedas från kb.json vid tom DB (PR #105)
+- feat: förtydliga Telenor-branding och ansvarsfriskrivning i chat-header (PR #107)
+- feat: mobiloptimering — 100dvh, iOS safe-area, touch-drag på logg-panel, admin döljer AI/KB på mobil (PR #109)
+- fix: skicka-knapp och loggtabell overflow på mobil — reducerad padding, Svarstid/Tokens döljs på mobil (PR #111)
+- Filer ändrade: backend/Services/ClaudeService.cs, ConversationLogService.cs, KnowledgeBaseService.cs, Data/AppDbContext.cs, Program.cs, Models/KbEntry.cs, frontend/src/components/LogPanel.jsx, views/AdminView.jsx, index.css, index.html, components/Chat.jsx
+
 ## 2026-06-22 (session 9)
 - Stängde gamla issues #3–#10 (alla implementerade i tidigare sessioner)
 - feat: logg-polling var 5:e sekund — LogPanel hämtar /api/log automatiskt, frågor från / syns i /admin inom 5 sek (PR #89)
