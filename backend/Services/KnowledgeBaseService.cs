@@ -11,12 +11,23 @@ public class KnowledgeBaseService
     private List<KbEntry> _entries;
     private readonly object _lock = new();
 
-    public KnowledgeBaseService(IWebHostEnvironment env, ILogger<KnowledgeBaseService> logger)
+    public KnowledgeBaseService(IWebHostEnvironment env, IConfiguration config, ILogger<KnowledgeBaseService> logger)
     {
         _logger = logger;
-        _filePath = Path.Combine(env.ContentRootPath, "Data", "kb.json");
+        var dataDir = config["DATA_DIR"] ?? Path.Combine(env.ContentRootPath, "Data");
+        Directory.CreateDirectory(dataDir);
+        _filePath = Path.Combine(dataDir, "kb.json");
+
+        // Om volume är tom: kopiera seed-filen från imagen så KB inte börjar tomt
+        var seedPath = Path.Combine(env.ContentRootPath, "Data", "kb.json");
+        if (!File.Exists(_filePath) && _filePath != seedPath && File.Exists(seedPath))
+        {
+            File.Copy(seedPath, _filePath);
+            _logger.LogInformation("KB: seed-fil kopierad till {Path}", _filePath);
+        }
+
         _entries = Load();
-        _logger.LogInformation("KnowledgeBaseService laddad med {Count} poster", _entries.Count);
+        _logger.LogInformation("KnowledgeBaseService laddad med {Count} poster från {Path}", _entries.Count, _filePath);
     }
 
     public KbEntry? FindEntry(string question)

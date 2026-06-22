@@ -12,13 +12,15 @@ public class ConversationLogService
     private readonly object _lock = new();
     private int _nextId;
 
-    public ConversationLogService(IWebHostEnvironment env, ILogger<ConversationLogService> logger)
+    public ConversationLogService(IWebHostEnvironment env, IConfiguration config, ILogger<ConversationLogService> logger)
     {
         _logger = logger;
-        _filePath = Path.Combine(env.ContentRootPath, "Data", "logs.json");
+        var dataDir = config["DATA_DIR"] ?? Path.Combine(env.ContentRootPath, "Data");
+        Directory.CreateDirectory(dataDir);
+        _filePath = Path.Combine(dataDir, "logs.json");
         _logs = Load();
         _nextId = _logs.Count > 0 ? _logs.Max(l => l.Id) + 1 : 1;
-        _logger.LogInformation("ConversationLogService laddad med {Count} poster", _logs.Count);
+        _logger.LogInformation("ConversationLogService laddad med {Count} poster från {Path}", _logs.Count, _filePath);
     }
 
     public void Add(ConversationLog log)
