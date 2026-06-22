@@ -105,6 +105,11 @@ export default function AdminView() {
     setPendingAnswer(null);
   }, []);
 
+  const handleSessionExpired = useCallback(() => {
+    sessionStorage.removeItem("admin_token");
+    setToken("");
+  }, []);
+
   if (!token) {
     return <AdminPinModal onSuccess={setToken} />;
   }
@@ -133,7 +138,7 @@ export default function AdminView() {
       </div>
       <div className="log-resize-handle" onMouseDown={startDrag} />
       <div style={{ height: logHeight, flexShrink: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        <LogPanel refreshTrigger={logRefresh} token={token} />
+        <LogPanel refreshTrigger={logRefresh} token={token} onSessionExpired={handleSessionExpired} />
       </div>
     </div>
   );

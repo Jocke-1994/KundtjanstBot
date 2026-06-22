@@ -14,10 +14,9 @@ function truncate(str, n) {
   return str.length > n ? str.slice(0, n) + "…" : str;
 }
 
-export default function LogPanel({ refreshTrigger, token }) {
+export default function LogPanel({ refreshTrigger, token, onSessionExpired }) {
   const [logs, setLogs] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
-  const [sessionExpired, setSessionExpired] = useState(false);
   const tokenRef = useRef(token);
   tokenRef.current = token;
 
@@ -27,10 +26,9 @@ export default function LogPanel({ refreshTrigger, token }) {
     })
       .then((r) => {
         if (r.status === 401) {
-          setSessionExpired(true);
+          onSessionExpired?.();
           return Promise.reject("unauthorized");
         }
-        setSessionExpired(false);
         return r.ok ? r.json() : Promise.reject("error");
       })
       .then(setLogs)
@@ -56,18 +54,10 @@ export default function LogPanel({ refreshTrigger, token }) {
     <div className="log-panel">
       <div className="log-header">
         <span className="log-title">Logg</span>
-        <span className="log-count">
-          {sessionExpired
-            ? "Session utgången — ladda om sidan"
-            : `${logs.length} poster`}
-        </span>
+        <span className="log-count">{logs.length} poster</span>
       </div>
       <div className="log-table-wrap">
-        {sessionExpired ? (
-          <p className="log-empty log-empty--warn">
-            Admin-sessionen har gått ut (backend omstartades). Ladda om sidan och logga in igen.
-          </p>
-        ) : logs.length === 0 ? (
+        {logs.length === 0 ? (
           <p className="log-empty">Inga loggposter ännu — skicka en fråga.</p>
         ) : (
           <table className="log-table">
