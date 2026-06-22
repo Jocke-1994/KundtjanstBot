@@ -45,8 +45,11 @@
 - [x] feat: logga frågor och svar med källtyp (PR #83)
 - [x] feat: persistent logg till JSON-fil (PR #85)
 
+- [x] feat: PIN-skydd för /admin (PR #87)
+- [x] Stänga gamla issues #3–#10
+- [x] feat: logg-polling var 5:e sekund (PR #89)
+
 ### Kvar att göra
-- [ ] Stänga gamla issues som redan är klara (#3–#8)
 - [ ] Flera ämnen per fråga — KB-sökning för mer än ett ämne i samma meddelande
 - [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
 - [ ] Benchmarktester mot Telenors bot (issue #11)
