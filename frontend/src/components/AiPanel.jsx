@@ -2,7 +2,7 @@ import { STEP_TYPE } from "../hooks/useDemoRunner";
 
 const SOURCE_LABEL = { kb: "KB", ai: "Claude", ai_miss: "Claude", blocked: "Blockad" };
 
-export default function AiPanel({ events, demoMode, isWaiting }) {
+export default function AiPanel({ events }) {
   const lastAiEvent = events.find((e) => e.source === "ai" && e.revealedSteps?.length > 0);
 
   return (
@@ -42,9 +42,6 @@ export default function AiPanel({ events, demoMode, isWaiting }) {
           ))
         )}
 
-        {demoMode === "manual" && isWaiting && (
-          <p className="demo-hint">Tryck Space för nästa steg</p>
-        )}
       </div>
 
       {/* Nedre halvan — AI-aktivitet */}
