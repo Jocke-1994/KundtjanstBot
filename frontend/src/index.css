@@ -861,6 +861,20 @@ body {
     font-size: 1rem;
   }
 
+  /* Skicka-knappen får plats på smala skärmar */
+  .chat-input button:not(.mic-button) {
+    padding: 9px 10px;
+    font-size: 0.85rem;
+  }
+
+  /* Loggtabell: dölj Svarstid och Tokens på mobil */
+  .log-table th:nth-child(4),
+  .log-table th:nth-child(5),
+  .log-table td:nth-child(4),
+  .log-table td:nth-child(5) {
+    display: none;
+  }
+
   /* ── Adminsida ── */
   .app-wrapper {
     height: 100dvh;
