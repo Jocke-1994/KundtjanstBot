@@ -16,6 +16,7 @@ function truncate(str, n) {
 
 export default function LogPanel({ refreshTrigger, token }) {
   const [logs, setLogs] = useState([]);
+  const [expandedId, setExpandedId] = useState(null);
   const tokenRef = useRef(token);
   tokenRef.current = token;
 
@@ -36,7 +37,6 @@ export default function LogPanel({ refreshTrigger, token }) {
     return () => clearInterval(id);
   }, [token]);
 
-  // Omedelbar uppdatering när admin själv skickar en fråga
   useEffect(() => {
     if (!token || refreshTrigger === 0) return;
     fetch(`${API_URL}/api/log`, {
@@ -46,6 +46,8 @@ export default function LogPanel({ refreshTrigger, token }) {
       .then(setLogs)
       .catch(() => {});
   }, [refreshTrigger, token]);
+
+  const toggle = (id) => setExpandedId((prev) => (prev === id ? null : id));
 
   return (
     <div className="log-panel">
@@ -69,19 +71,41 @@ export default function LogPanel({ refreshTrigger, token }) {
             </thead>
             <tbody>
               {logs.map((log) => (
-                <tr key={log.id}>
-                  <td className="log-time">{formatTime(log.timestamp)}</td>
-                  <td className="log-question" title={log.question}>{truncate(log.question, 60)}</td>
-                  <td>
-                    <span className={`log-badge log-badge--${log.source}`}>
-                      {SOURCE_LABEL[log.source] ?? log.source}
-                    </span>
-                  </td>
-                  <td className="log-meta">{log.latencyMs != null ? `${log.latencyMs} ms` : "—"}</td>
-                  <td className="log-meta">
-                    {log.tokensIn != null ? `${log.tokensIn} / ${log.tokensOut}` : "—"}
-                  </td>
-                </tr>
+                <>
+                  <tr
+                    key={log.id}
+                    className={`log-row${expandedId === log.id ? " log-row--open" : ""}`}
+                    onClick={() => toggle(log.id)}
+                  >
+                    <td className="log-time">{formatTime(log.timestamp)}</td>
+                    <td className="log-question" title={log.question}>{truncate(log.question, 60)}</td>
+                    <td>
+                      <span className={`log-badge log-badge--${log.source}`}>
+                        {SOURCE_LABEL[log.source] ?? log.source}
+                      </span>
+                    </td>
+                    <td className="log-meta">{log.latencyMs != null ? `${log.latencyMs} ms` : "—"}</td>
+                    <td className="log-meta">
+                      {log.tokensIn != null ? `${log.tokensIn} / ${log.tokensOut}` : "—"}
+                    </td>
+                  </tr>
+                  {expandedId === log.id && (
+                    <tr key={`${log.id}-detail`} className="log-detail-row">
+                      <td colSpan={5}>
+                        <div className="log-detail">
+                          <div className="log-detail-block">
+                            <span className="log-detail-label">Fråga</span>
+                            <p className="log-detail-text">{log.question}</p>
+                          </div>
+                          <div className="log-detail-block">
+                            <span className="log-detail-label">Svar</span>
+                            <p className="log-detail-text">{log.answer}</p>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
               ))}
             </tbody>
           </table>
