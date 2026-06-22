@@ -3,9 +3,11 @@ import Chat from "../components/Chat";
 import AiPanel from "../components/AiPanel";
 import KnowledgeBase from "../components/KnowledgeBase";
 import LogPanel from "../components/LogPanel";
+import AdminPinModal from "../components/AdminPinModal";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 export default function AdminView() {
+  const [token, setToken] = useState(() => sessionStorage.getItem("admin_token") ?? "");
   const [events, setEvents] = useState([]);
   const [pendingAnswer, setPendingAnswer] = useState(null);
   const [kbRefresh, setKbRefresh] = useState(0);
@@ -55,6 +57,10 @@ export default function AdminView() {
     setPendingAnswer(null);
   }, []);
 
+  if (!token) {
+    return <AdminPinModal onSuccess={setToken} />;
+  }
+
   return (
     <div className="app-wrapper">
       <div className="admin-bar">
@@ -77,7 +83,7 @@ export default function AdminView() {
           <KnowledgeBase refreshTrigger={kbRefresh} />
         </div>
       </div>
-      <LogPanel refreshTrigger={logRefresh} />
+      <LogPanel refreshTrigger={logRefresh} token={token} />
     </div>
   );
 }

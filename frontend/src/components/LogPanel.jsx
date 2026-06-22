@@ -13,15 +13,18 @@ function truncate(str, n) {
   return str.length > n ? str.slice(0, n) + "…" : str;
 }
 
-export default function LogPanel({ refreshTrigger }) {
+export default function LogPanel({ refreshTrigger, token }) {
   const [logs, setLogs] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/log`)
-      .then((r) => r.json())
+    if (!token) return;
+    fetch(`${API_URL}/api/log`, {
+      headers: { "X-Admin-Token": token },
+    })
+      .then((r) => (r.ok ? r.json() : []))
       .then(setLogs)
       .catch(() => {});
-  }, [refreshTrigger]);
+  }, [refreshTrigger, token]);
 
   return (
     <div className="log-panel">
