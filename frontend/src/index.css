@@ -228,6 +228,13 @@ body {
   line-height: 1.4;
 }
 
+.chat-header-disclaimer {
+  font-size: 0.73rem;
+  opacity: 0.7;
+  margin-top: 6px;
+  font-style: italic;
+}
+
 .chat-messages {
   flex: 1;
   overflow-y: auto;
