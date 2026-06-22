@@ -35,6 +35,22 @@
 - [ ] Granska svar och justera systemprompt vid behov
 - [ ] Styling av chattgränssnitt (issue #8)
 
+## Sprint 3 — Post-MVP och testare
+
+### Klar
+- [x] Deploy backend till Railway (issue #9)
+- [x] Deploy frontend till Vercel (issue #10)
+- [x] feat: ta bort demo-simulering från live-appen (PR #79)
+- [x] feat: /admin-route och ren chattvy på root (PR #81)
+- [x] feat: logga frågor och svar med källtyp (PR #83)
+- [x] feat: persistent logg till JSON-fil (PR #85)
+
+### Kvar att göra
+- [ ] Stänga gamla issues som redan är klara (#3–#8)
+- [ ] Flera ämnen per fråga — KB-sökning för mer än ett ämne i samma meddelande
+- [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
+- [ ] Benchmarktester mot Telenors bot (issue #11)
+
 ## Nästa sprint — Sprint 3: Deploy och benchmark
 - Deploy backend till Railway (issue #9)
 - Deploy frontend till Vercel (issue #10)

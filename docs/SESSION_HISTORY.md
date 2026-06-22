@@ -11,6 +11,13 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-22 (session 8)
+- feat: ta bort demo-simulering från live-appen — raderade DemoModeSelector.jsx, mockKb.js, all simuleringslogik och KB-sweeper ur App.jsx (PR #79)
+- feat: /admin-route och ren chattvy på root — installerade react-router-dom, ChatView på /, AdminView på /admin med admin-bar, vercel.json för SPA-routing (PR #81)
+- feat: logga frågor och svar med källtyp — ConversationLog-modell, ConversationLogService (in-memory), LogController GET /api/log, ChatController loggar kb/ai/blocked, LogPanel i /admin (PR #83)
+- feat: persistent logg till JSON-fil — ConversationLogService laddar/sparar Data/logs.json vid startup/Add(), samma mönster som KnowledgeBaseService (PR #85)
+- Filer ändrade: frontend/src/App.jsx, views/ChatView.jsx, views/AdminView.jsx, components/LogPanel.jsx, index.css, vercel.json, backend/Controllers/ChatController.cs, LogController.cs, Models/ConversationLog.cs, Services/ConversationLogService.cs, Data/logs.json, Program.cs
+
 ## 2026-06-17 (session 7)
 - feat: KnowledgeBaseService — persistent JSON-KB med Levenshtein edit distance <=2, ersätter CacheService (PR #48)
 - 47 seed-poster från befintlig kunskapsbas, ny endpoint GET /api/kb
