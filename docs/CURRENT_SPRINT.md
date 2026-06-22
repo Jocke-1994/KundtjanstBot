@@ -44,20 +44,23 @@
 - [x] feat: /admin-route och ren chattvy på root (PR #81)
 - [x] feat: logga frågor och svar med källtyp (PR #83)
 - [x] feat: persistent logg till JSON-fil (PR #85)
-
 - [x] feat: PIN-skydd för /admin (PR #87)
 - [x] Stänga gamla issues #3–#10
 - [x] feat: logg-polling var 5:e sekund (PR #89)
+- [x] fix: systemprompt — självbetjäning före telefon (PR #93)
+- [x] feat: expanderbara logg-rader med fråga och svar (PR #94)
+- [x] feat: dragbar logg-panel med localStorage (PR #96)
+- [x] fix: PIN-modal automatiskt vid utgången session (PR #100, #101)
+- [x] feat: PostgreSQL via EF Core — persistent lagring (PR #105)
+- [x] feat: Telenor-branding och ansvarsfriskrivning i header (PR #107)
+- [x] feat: mobiloptimering — 100dvh, iOS safe-area, touch-drag (PR #109, #111)
 
 ### Kvar att göra
+- [ ] Mobiloptimering — fortfarande problem som ej identifierats, återkommer nästa session
+- [ ] Telenors varumärke — kontrollera om namnet får användas
 - [ ] Flera ämnen per fråga — KB-sökning för mer än ett ämne i samma meddelande
 - [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
 - [ ] Benchmarktester mot Telenors bot (issue #11)
-
-## Nästa sprint — Sprint 3: Deploy och benchmark
-- Deploy backend till Railway (issue #9)
-- Deploy frontend till Vercel (issue #10)
-- Benchmarktester mot Telenors bot (issue #11)
 
 ---
 
