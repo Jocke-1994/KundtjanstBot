@@ -31,6 +31,90 @@ body {
   box-shadow: 0 2px 24px rgba(0, 0, 0, 0.09);
 }
 
+/* ── PIN-modal ── */
+
+.pin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.pin-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22);
+  min-width: 340px;
+}
+
+.pin-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.pin-subtitle {
+  font-size: 0.83rem;
+  color: #888;
+  margin: -6px 0 4px;
+}
+
+.pin-inputs {
+  display: flex;
+  gap: 10px;
+}
+
+.pin-input {
+  width: 46px;
+  height: 58px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 2px solid #dde1e7;
+  border-radius: 10px;
+  outline: none;
+  color: #1a1a2e;
+  transition: border-color 0.15s;
+  caret-color: transparent;
+}
+
+.pin-input:focus {
+  border-color: #0066cc;
+}
+
+.pin-input--error {
+  border-color: #c62828 !important;
+  animation: pin-shake 0.35s ease;
+}
+
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60%  { transform: translateX(-5px); }
+  40%, 80%  { transform: translateX(5px); }
+}
+
+.pin-error {
+  font-size: 0.82rem;
+  color: #c62828;
+  margin: 0;
+}
+
+.pin-loading {
+  font-size: 0.82rem;
+  color: #888;
+  font-style: italic;
+  margin: 0;
+}
+
 /* ── Admin-bar ── */
 
 .admin-bar {
