@@ -11,6 +11,11 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-22 (session 9)
+- Stängde gamla issues #3–#10 (alla implementerade i tidigare sessioner)
+- feat: logg-polling var 5:e sekund — LogPanel hämtar /api/log automatiskt, frågor från / syns i /admin inom 5 sek (PR #89)
+- feat: PIN-skydd för /admin — AdminPinModal, AdminTokenService, POST /api/admin/verify, /api/log kräver X-Admin-Token (PR #87, session 8 men verifierat nu)
+
 ## 2026-06-22 (session 8)
 - feat: ta bort demo-simulering från live-appen — raderade DemoModeSelector.jsx, mockKb.js, all simuleringslogik och KB-sweeper ur App.jsx (PR #79)
 - feat: /admin-route och ren chattvy på root — installerade react-router-dom, ChatView på /, AdminView på /admin med admin-bar, vercel.json för SPA-routing (PR #81)
