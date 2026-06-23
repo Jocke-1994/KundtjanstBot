@@ -47,7 +47,7 @@ KundtjanstBot/
 │   ├── TECH_STACK.md
 │   └── ARCHITECTURE.md
 ├── CLAUDE.md
-├── TELENOR_BOT_CLAUDE.md
+├── BOT_CLAUDE.md
 └── README.md
 ```
 

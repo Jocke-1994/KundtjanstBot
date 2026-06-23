@@ -35,7 +35,7 @@ public class ChatController : ControllerBase
     {
         if (!_inputValidationService.IsSafe(request.Message))
         {
-            var reply = "Jag kan tyvärr bara hjälpa dig med frågor om Telenors tjänster.";
+            var reply = "Jag kan tyvärr bara hjälpa dig med frågor om Exempelföretagets tjänster.";
             _logService.Add(new ConversationLog
             {
                 Timestamp = DateTime.UtcNow,
