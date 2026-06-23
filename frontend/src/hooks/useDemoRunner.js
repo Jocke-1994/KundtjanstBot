@@ -7,7 +7,7 @@ export const STEG_VAL_NEJ   = "Validering — Blockerat.";
 export const STEG_KB_SOK    = "Kunskapsbank — Söker i kunskapsbank för svar.";
 export const STEG_KB_TRAFF  = "Kunskapsbank — Träff hittades, skickar svar till besökaren.";
 export const STEG_KB_MISS   = "Kunskapsbank — Träff hittades inte.";
-export const STEG_AI_SOK    = "AI — Skannar Telenor.se för svar.";
+export const STEG_AI_SOK    = "AI — Skannar exempelföretag.se för svar.";
 export const STEG_AI_SVAR   = "AI — Hittade svar, sparar i KB, skickar svar till besökaren.";
 export const STEG_AI_MISS   = "AI — Hittade inte svar, skickar svar till besökaren.";
 
