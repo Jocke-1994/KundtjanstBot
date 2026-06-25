@@ -79,11 +79,12 @@ public class ChatController : ControllerBase
 
         return Ok(new ChatResponse
         {
-            Reply     = result.Reply,
-            Source    = "ai",
-            LatencyMs = result.LatencyMs,
-            TokensIn  = result.TokensIn,
-            TokensOut = result.TokensOut,
+            Reply       = result.Reply,
+            Source      = "ai",
+            LatencyMs   = result.LatencyMs,
+            TokensIn    = result.TokensIn,
+            TokensOut   = result.TokensOut,
+            Suggestions = _kb.GetSuggestions(request.Message),
         });
     }
 }

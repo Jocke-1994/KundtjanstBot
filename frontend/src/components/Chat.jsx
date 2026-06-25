@@ -30,16 +30,21 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     if (!pendingAnswer) return;
     setMessages((prev) => [
       ...prev,
-      { role: "assistant", content: pendingAnswer.reply, source: pendingAnswer.source },
+      {
+        role: "assistant",
+        content: pendingAnswer.reply,
+        source: pendingAnswer.source,
+        suggestions: pendingAnswer.suggestions ?? [],
+      },
     ]);
     setLoading(false);
     onAnswerConsumed?.();
   }, [pendingAnswer, onAnswerConsumed]);
 
-  const send = async () => {
-    if (!input.trim() || loading) return;
+  const send = async (directText) => {
+    const question = typeof directText === "string" ? directText : input;
+    if (!question.trim() || loading) return;
 
-    const question = input;
     const userMsg = { role: "user", content: question };
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
@@ -75,8 +80,19 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
       </div>
       <div className="chat-messages">
         {messages.map((m, i) => (
-          <div key={i} className={`message ${msgClass(m)}`}>
-            {m.content}
+          <div key={i} className="message-group">
+            <div className={`message ${msgClass(m)}`}>
+              {m.content}
+            </div>
+            {m.suggestions?.length > 0 && (
+              <div className="suggestions">
+                {m.suggestions.map((s, j) => (
+                  <button key={j} className="suggestion-btn" onClick={() => send(s)} disabled={loading}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ))}
         {loading && (
