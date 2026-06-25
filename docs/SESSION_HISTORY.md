@@ -11,6 +11,14 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-25 (session 13)
+- feat: snabbsvarsknappar vid AI-svar (PR #119)
+  - ChatResponse.Suggestions fylls med 3 KB-frågor från matchande kategori
+  - KnowledgeBaseService.GetSuggestions() matchar kategori på nyckelord
+  - Chat.jsx visar knappar under botsvaret, klick skickar direkt
+  - index.css: .message-group, .suggestions, .suggestion-btn
+- Filer ändrade: backend/Models/ChatResponse.cs, Services/KnowledgeBaseService.cs, Controllers/ChatController.cs, frontend/src/components/Chat.jsx, frontend/src/index.css
+
 ## 2026-06-25 (session 12)
 - fix: kb.json hade kvar Git-konfliktmarkörer från rebase i session 11 — kraschade KnowledgeBaseService (PR #118)
 - fix: tömde KbEntries-tabellen i Railway via psql TRUNCATE, seedade om med 98 Lumio-poster

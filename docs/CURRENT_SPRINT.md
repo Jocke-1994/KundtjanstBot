@@ -56,7 +56,7 @@
 - [x] fix: kb.json merge-konflikter + disclaimer "telekomföretag" (PR #118)
 
 ### Kvar att göra
-- [ ] Snabbsvarsknappar i chattgränssnittet (diskuteras nästa session)
+- [x] Snabbsvarsknappar vid AI-svar (PR #119)
 - [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
 - [ ] Benchmarktester (issue #11)
 
