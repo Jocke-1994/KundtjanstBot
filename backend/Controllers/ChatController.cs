@@ -30,6 +30,9 @@ public class ChatController : ControllerBase
         _logger = logger;
     }
 
+    private static bool HasMultipleQuestions(string message) =>
+        message.Count(c => c == '?') > 1;
+
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ChatRequest request)
     {
@@ -46,7 +49,7 @@ public class ChatController : ControllerBase
             return Ok(new ChatResponse { Reply = reply, Source = "blocked" });
         }
 
-        var entry = _kb.FindEntry(request.Message);
+        var entry = HasMultipleQuestions(request.Message) ? null : _kb.FindEntry(request.Message);
         if (entry != null)
         {
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
