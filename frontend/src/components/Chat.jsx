@@ -71,7 +71,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
       <div className="chat-header">
         <h1>Lumios kundtjänstbot</h1>
         <p>Fråga mig om nummerflyttning, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
-        <p className="chat-header-disclaimer">OBS: Lumio är ett fiktivt exempelföretag skapat i utbildningssyfte. Boten kan ha fel — informationen kontrolleras och uppdateras regelbundet.</p>
+        <p className="chat-header-disclaimer">OBS: Lumio är ett fiktivt telekomföretag skapat i utbildningssyfte. Boten kan ha fel — informationen kontrolleras och uppdateras regelbundet.</p>
       </div>
       <div className="chat-messages">
         {messages.map((m, i) => (
