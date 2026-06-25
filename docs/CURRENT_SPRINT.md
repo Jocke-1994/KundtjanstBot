@@ -53,6 +53,7 @@
 ### Klar
 - [x] feat: rebrandning till Lumio — systemprompt, KB (98 poster), frontend (PR #116)
 - [x] feat: hantera flera frågor i samma prompt — HasMultipleQuestions (PR #117)
+- [x] fix: kb.json merge-konflikter + disclaimer "telekomföretag" (PR #118)
 
 ### Kvar att göra
 - [ ] Snabbsvarsknappar i chattgränssnittet (diskuteras nästa session)

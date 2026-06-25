@@ -11,6 +11,13 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-25 (session 12)
+- fix: kb.json hade kvar Git-konfliktmarkörer från rebase i session 11 — kraschade KnowledgeBaseService (PR #118)
+- fix: tömde KbEntries-tabellen i Railway via psql TRUNCATE, seedade om med 98 Lumio-poster
+- fix: disclaimer i Chat.jsx: "fiktivt exempelföretag" → "fiktivt telekomföretag" (PR #118)
+- Verifierat 24 frågor mot alla 8 KB-kategorier — alla korrekta Lumio-svar, inga Telenor-rester
+- Filer ändrade: backend/Data/kb.json, frontend/src/components/Chat.jsx
+
 ## 2026-06-25 (session 11)
 - feat: rebrandning till Lumio — systemprompt, ChatController, Chat.jsx, index.css (PR #116)
   - Telenor/Exempelföretag → Lumio genomgående
