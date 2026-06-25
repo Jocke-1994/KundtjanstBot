@@ -55,15 +55,17 @@
 - [x] feat: hantera flera frågor i samma prompt — HasMultipleQuestions (PR #117)
 - [x] fix: kb.json merge-konflikter + disclaimer "telekomföretag" (PR #118)
 
-### Kvar att göra
+### Klar
 - [x] Snabbsvarsknappar vid AI-svar (PR #119)
-- [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
-- [ ] Benchmarktester (issue #11)
+- [x] Benchmarktester (issue #11) — stängd, ej relevant efter rebrandning till Lumio
 
-## Nästa sprint — Sprint 3: Deploy och benchmark
-- Deploy backend till Railway (issue #9)
-- Deploy frontend till Vercel (issue #10)
-- Benchmarktester mot Telenors bot (issue #11)
+### Kvar att göra
+- [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
+- [ ] Styling av chattgränssnitt (issue #8) — plan diskuterad men EJ godkänd
+- [ ] Städa upp dead code: CacheService.cs (oanvänd) + AddMemoryCache() i Program.cs
+
+## Nästa steg
+- Kontakta företag / visa upp projektet
 
 ---
 
