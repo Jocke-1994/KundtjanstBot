@@ -33,7 +33,8 @@
 - [x] feat: tre-kolumns layout med AI-panel och live KB-panel (PR #49)
 - [ ] Verifiera RIMLIG-märkta svar i KNOWLEDGE_BASE.md mot telenor.se
 - [ ] Granska svar och justera systemprompt vid behov
-- [ ] Styling av chattgränssnitt (issue #8)
+- [ ] Styling av chattgränssnitt (issue #8) — plan diskuterad men EJ godkänd, ta upp nästa session
+- [ ] Städa upp dead code: CacheService.cs (oanvänd) + AddMemoryCache() i Program.cs
 
 ## Sprint 3 — Post-MVP och testare
 
