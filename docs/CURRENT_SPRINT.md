@@ -50,10 +50,14 @@
 - [x] Stänga gamla issues #3–#10
 - [x] feat: logg-polling var 5:e sekund (PR #89)
 
+### Klar
+- [x] feat: rebrandning till Lumio — systemprompt, KB (98 poster), frontend (PR #116)
+- [x] feat: hantera flera frågor i samma prompt — HasMultipleQuestions (PR #117)
+
 ### Kvar att göra
-- [ ] Flera ämnen per fråga — KB-sökning för mer än ett ämne i samma meddelande
+- [ ] Snabbsvarsknappar i chattgränssnittet (diskuteras nästa session)
 - [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
-- [ ] Benchmarktester mot Telenors bot (issue #11)
+- [ ] Benchmarktester (issue #11)
 
 ## Nästa sprint — Sprint 3: Deploy och benchmark
 - Deploy backend till Railway (issue #9)

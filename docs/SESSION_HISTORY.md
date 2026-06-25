@@ -11,6 +11,20 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-25 (session 11)
+- feat: rebrandning till Lumio — systemprompt, ChatController, Chat.jsx, index.css (PR #116)
+  - Telenor/Exempelföretag → Lumio genomgående
+  - Kontaktuppgifter: 010-12345, +46 10 12345, lumio.se
+  - Öppettider: vardagar 09–18, lördag/söndag 10–15
+  - Terminologi: porta/portering → flytta/nummerflyttning
+  - Bindningstid blockerar nummerflyttning (ej bara "kostar pengar")
+  - Ångra nummerflyttning: upp till 24h innan
+  - Pausaregel: max 3 månader, alla fakturor betalda, 12 månaders väntetid efteråt
+  - Fiktiv-bolagsfriskrivning i chat-headern
+- feat: kb.json — 49 gamla Telenor-poster ersatta med 98 Lumio-poster i 8 kategorier (PR #116)
+- feat: hoppa över KB-lookup vid flera frågor i samma prompt — HasMultipleQuestions (PR #117)
+- Filer ändrade: backend/Services/ClaudeService.cs, Controllers/ChatController.cs, Data/kb.json, frontend/src/components/Chat.jsx, frontend/src/index.css
+
 ## 2026-06-22 (session 10)
 - fix: systemprompt-prioritet — självbetjäning (app/webb) före telefon i SPÄRRA SIM, AVSLUTA ABONNEMANG, KONTAKTA KUNDTJÄNST (PR #93)
 - feat: expanderbara logg-rader — klick på rad visar full fråga och svar (PR #94)
