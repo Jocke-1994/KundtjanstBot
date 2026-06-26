@@ -4,7 +4,7 @@
 
 ### Fas 1 — Multi-tenancy grund (databas + backend)
 - [x] feat: Company-modell och databasmigrering (issue #120, PR #130)
-- [ ] feat: API-nyckel-middleware för tenant-identifiering (issue #121)
+- [x] feat: API-nyckel-middleware för tenant-identifiering (issue #121, PR #131)
 - [ ] feat: dynamisk systemprompt per tenant (issue #122)
 - [ ] feat: KB och konversationslogg scopade per tenant (issue #123)
 

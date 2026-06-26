@@ -12,6 +12,24 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-06-26 (session 15)
+- feat: API-nyckel-middleware och per-tenant rate limiting (PR #131, Closes #121)
+  - ApiKeyMiddleware läser X-Api-Key, slår upp Company i DB, sätter CompanyId i HttpContext.Items
+  - Undantar /api/admin, /api/log, /api/kb och /health
+  - Returnerar 401 om nyckel saknas, ogiltig eller inaktivt företag
+  - Rate limiting ändrat från global till per-tenant (60 req/min per CompanyId)
+  - Chat.jsx skickar X-Api-Key via VITE_API_KEY (fallback lmb_lumio_demo)
+  - OBS: Vercel behöver miljövariabeln VITE_API_KEY=lmb_lumio_demo
+- Filer ändrade: backend/Middleware/ApiKeyMiddleware.cs (ny), Program.cs, appsettings.json, frontend/src/components/Chat.jsx
+- feat: Company-modell och EF Core-migrationer (PR #130, Closes #120)
+  - Ny Company-modell med Id, Name, ApiKey, SystemPrompt, IsActive, CreatedAt
+  - CompanyId (FK) lagd på KbEntry och ConversationLog
+  - AppDbContext uppdaterad med DbSet<Company>, relationer, unik index på ApiKey, HasData för Lumio-seed
+  - EnsureCreated() ersatt med Migrate() — EF Core-migrationer körs automatiskt vid startup
+  - Initial migration InitialSchema skapad
+  - KnowledgeBaseService och ChatController sätter CompanyId=1 tills middleware finns (#121)
+- Filer ändrade: backend/Models/Company.cs (ny), Models/KbEntry.cs, Models/ConversationLog.cs, Data/AppDbContext.cs, Program.cs, Services/KnowledgeBaseService.cs, Controllers/ChatController.cs, Migrations/*
+
+## 2026-06-25 (session 14)
 - Granskade och uppdaterade Sprint 4-issues (#120–#129) — lade till Lumio-seed, admin-undantag, per-tenant rate limiting, floating bubble-design och tydligare CORS-krav
 - feat: Company-modell och EF Core-migrationer (PR #130, Closes #120)
   - Ny Company-modell med Id, Name, ApiKey, SystemPrompt, IsActive, CreatedAt
