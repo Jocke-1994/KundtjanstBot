@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Backend.Data;
 using Backend.Models;
 using Backend.Services;
 
@@ -14,6 +16,7 @@ public class ChatController : ControllerBase
     private readonly KnowledgeBaseService _kb;
     private readonly InputValidationService _inputValidationService;
     private readonly ConversationLogService _logService;
+    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly ILogger<ChatController> _logger;
 
     public ChatController(
@@ -21,12 +24,14 @@ public class ChatController : ControllerBase
         KnowledgeBaseService kb,
         InputValidationService inputValidationService,
         ConversationLogService logService,
+        IDbContextFactory<AppDbContext> dbFactory,
         ILogger<ChatController> logger)
     {
         _claudeService = claudeService;
         _kb = kb;
         _inputValidationService = inputValidationService;
         _logService = logService;
+        _dbFactory = dbFactory;
         _logger = logger;
     }
 
@@ -36,12 +41,19 @@ public class ChatController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] ChatRequest request)
     {
+        var companyId = HttpContext.Items["CompanyId"] as int? ?? 1;
+
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies.FindAsync(companyId);
+        if (company == null)
+            return StatusCode(500, "Företagskonfiguration saknas.");
+
         if (!_inputValidationService.IsSafe(request.Message))
         {
-            var reply = "Jag kan tyvärr bara hjälpa dig med frågor om Lumios tjänster.";
+            var reply = "Jag kan tyvärr bara hjälpa dig med frågor om våra tjänster.";
             _logService.Add(new ConversationLog
             {
-                CompanyId = 1,
+                CompanyId = companyId,
                 Timestamp = DateTime.UtcNow,
                 Question  = request.Message,
                 Answer    = reply,
@@ -56,7 +68,7 @@ public class ChatController : ControllerBase
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
             _logService.Add(new ConversationLog
             {
-                CompanyId = 1,
+                CompanyId = companyId,
                 Timestamp = DateTime.UtcNow,
                 Question  = request.Message,
                 Answer    = entry.Answer,
@@ -65,12 +77,12 @@ public class ChatController : ControllerBase
             return Ok(new ChatResponse { Reply = entry.Answer, Source = "kb" });
         }
 
-        var result = await _claudeService.SendAsync(request.Messages);
+        var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt);
         _kb.AddEntry(request.Message, result.Reply);
 
         _logService.Add(new ConversationLog
         {
-            CompanyId = 1,
+            CompanyId = companyId,
             Timestamp = DateTime.UtcNow,
             Question  = request.Message,
             Answer    = result.Reply,
