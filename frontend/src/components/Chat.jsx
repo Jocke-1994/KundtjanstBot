@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
+const API_KEY = import.meta.env.VITE_API_KEY || "lmb_lumio_demo";
 
 function msgClass(m) {
   if (m.role !== "assistant") return m.role;
@@ -56,7 +57,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     try {
       const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
         body: JSON.stringify({ message: question, messages: updatedMessages }),
       });
 

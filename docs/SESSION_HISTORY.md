@@ -11,6 +11,26 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-26 (session 15)
+- Granskade och uppdaterade Sprint 4-issues (#120–#129) — lade till Lumio-seed, admin-undantag, per-tenant rate limiting, floating bubble-design och tydligare CORS-krav
+- feat: Company-modell och EF Core-migrationer (PR #130, Closes #120)
+  - Ny Company-modell med Id, Name, ApiKey, SystemPrompt, IsActive, CreatedAt
+  - CompanyId (FK) lagd på KbEntry och ConversationLog
+  - AppDbContext uppdaterad med DbSet<Company>, relationer, unik index på ApiKey, HasData för Lumio-seed
+  - EnsureCreated() ersatt med Migrate() — EF Core-migrationer körs automatiskt vid startup
+  - Initial migration InitialSchema skapad
+  - KnowledgeBaseService och ChatController sätter CompanyId=1 tills middleware finns (#121)
+- OBS: Railway-databasen måste återställas (drop + recreate) vid nästa deploy pga övergång från EnsureCreated till Migrate
+- Filer ändrade: backend/Models/Company.cs (ny), Models/KbEntry.cs, Models/ConversationLog.cs, Data/AppDbContext.cs, Program.cs, Services/KnowledgeBaseService.cs, Controllers/ChatController.cs, Migrations/*
+
+## 2026-06-25 (session 14)
+- Planerade multi-tenancy och SaaS-plattform i sin helhet
+- Diskuterade licensmodell, embed-script, API-nyckel och KB per tenant
+- Beslut: KB per tenant (isolerad data per kund, olika branscher)
+- Beslut: plattformsägare (Joakim) äger all infrastruktur och data, kunder får nyckel + embed-script
+- Skapade 10 GitHub issues (#120–#129) för hela plattformsomskrivningen
+- Uppdaterade CURRENT_SPRINT.md med Sprint 4
+
 ## 2026-06-25 (session 13)
 - feat: snabbsvarsknappar vid AI-svar (PR #119)
   - ChatResponse.Suggestions fylls med 3 KB-frågor från matchande kategori
