@@ -6,7 +6,7 @@
 - [x] feat: Company-modell och databasmigrering (issue #120, PR #130)
 - [x] feat: API-nyckel-middleware för tenant-identifiering (issue #121, PR #131)
 - [x] feat: dynamisk systemprompt per tenant (issue #122, PR #132)
-- [ ] feat: KB och konversationslogg scopade per tenant (issue #123)
+- [x] feat: KB och konversationslogg scopade per tenant (issue #123, PR #133)
 
 ### Fas 2 — Embed-script
 - [ ] feat: chat.js embed-script för extern integration (issue #124)
