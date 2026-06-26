@@ -62,7 +62,7 @@ public class ChatController : ControllerBase
             return Ok(new ChatResponse { Reply = reply, Source = "blocked" });
         }
 
-        var entry = HasMultipleQuestions(request.Message) ? null : _kb.FindEntry(request.Message);
+        var entry = HasMultipleQuestions(request.Message) ? null : _kb.FindEntry(request.Message, companyId);
         if (entry != null)
         {
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
@@ -78,7 +78,7 @@ public class ChatController : ControllerBase
         }
 
         var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt);
-        _kb.AddEntry(request.Message, result.Reply);
+        _kb.AddEntry(request.Message, result.Reply, companyId);
 
         _logService.Add(new ConversationLog
         {
@@ -99,7 +99,7 @@ public class ChatController : ControllerBase
             LatencyMs   = result.LatencyMs,
             TokensIn    = result.TokensIn,
             TokensOut   = result.TokensOut,
-            Suggestions = _kb.GetSuggestions(request.Message),
+            Suggestions = _kb.GetSuggestions(request.Message, companyId),
         });
     }
 }

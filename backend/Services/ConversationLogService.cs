@@ -35,9 +35,11 @@ public class ConversationLogService
         _logger.LogInformation("Logg sparad: id={Id}", log.Id);
     }
 
-    public List<ConversationLog> GetAll()
+    public List<ConversationLog> GetAll(int? companyId = null)
     {
         using var db = _dbFactory.CreateDbContext();
-        return [.. db.Logs.OrderByDescending(l => l.Timestamp)];
+        var query = db.Logs.AsQueryable();
+        if (companyId.HasValue) query = query.Where(l => l.CompanyId == companyId.Value);
+        return [.. query.OrderByDescending(l => l.Timestamp)];
     }
 }
