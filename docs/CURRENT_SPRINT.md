@@ -1,71 +1,50 @@
 # Nuvarande Sprint
 
-## Sprint 2 — Testa och verifiera boten
+## Sprint 4 — Multi-tenancy och SaaS-plattform
 
-### Klar
-- [x] TELENOR_BOT_CLAUDE.md skapad och granskad
-- [x] docs/-struktur skapad
-- [x] GitHub issues skapade
-- [x] GitHub project board skapat
-- [x] Scaffold backend — ASP.NET Core 10 WebAPI
-- [x] Scaffold frontend — React + Vite
-- [x] Implementera ChatController
-- [x] Implementera ClaudeService (med felhantering och ILogger)
-- [x] Implementera CacheService
-- [x] Implementera InputValidationService
-- [x] Implementera Chat.jsx
-- [x] Automatiserat testskript (tests/run-tests.ps1)
+### Fas 1 — Multi-tenancy grund (databas + backend)
+- [x] feat: Company-modell och databasmigrering (issue #120, PR #130)
+- [ ] feat: API-nyckel-middleware för tenant-identifiering (issue #121)
+- [ ] feat: dynamisk systemprompt per tenant (issue #122)
+- [ ] feat: KB och konversationslogg scopade per tenant (issue #123)
 
-### Kvar att göra
-- [x] Utöka kunskapsbasen med roaming edge cases (PR #22)
-- [x] Skapa KNOWLEDGE_BASE.md med Q&A för alla 5 ämnen (PR #24)
-- [x] fix: skapa results-mapp automatiskt i testskriptet (PR #26)
-- [x] feat: logga svarstid och cache-träffar (PR #28)
-- [x] feat: logga token-användning från Claude API (PR #30)
-- [x] feat: 12 roaming edge case-frågor i testskriptet, totalt 42 (PR #32)
-- [x] feat: konfigurerbar rate limit via appsettings.json (PR #34)
-- [x] fix: encoding-fel i run-tests.ps1 (PR #37)
-- [x] fix: ta bort emojis från botens svar (PR #38)
-- [x] Hämta API-nyckel med credits från lärare
-- [x] Starta backend (`cd backend; dotnet run`) och frontend (`cd frontend; npm run dev`)
-- [x] Kör testskriptet: `.\tests\run-tests.ps1` — 42/42 OK
-- [x] feat: KnowledgeBaseService med persistent JSON-KB (PR #48)
-- [x] feat: tre-kolumns layout med AI-panel och live KB-panel (PR #49)
-- [ ] Verifiera RIMLIG-märkta svar i KNOWLEDGE_BASE.md mot telenor.se
-- [ ] Granska svar och justera systemprompt vid behov
-- [ ] Styling av chattgränssnitt (issue #8) — plan diskuterad men EJ godkänd, ta upp nästa session
-- [ ] Städa upp dead code: CacheService.cs (oanvänd) + AddMemoryCache() i Program.cs
+### Fas 2 — Embed-script
+- [ ] feat: chat.js embed-script för extern integration (issue #124)
 
-## Sprint 3 — Post-MVP och testare
+### Fas 3 — Feedback
+- [ ] feat: Feedback-modell och endpoint (issue #125)
+- [ ] feat: tumme upp/ner i chattwidgeten (issue #126)
 
-### Klar
-- [x] Deploy backend till Railway (issue #9)
-- [x] Deploy frontend till Vercel (issue #10)
-- [x] feat: ta bort demo-simulering från live-appen (PR #79)
-- [x] feat: /admin-route och ren chattvy på root (PR #81)
-- [x] feat: logga frågor och svar med källtyp (PR #83)
-- [x] feat: persistent logg till JSON-fil (PR #85)
+### Fas 4 — Rapporter och företagshantering
+- [ ] feat: företagshantering i admin-dashboard (issue #127)
+- [ ] feat: rapport-vy per tenant i admin-dashboard (issue #128)
+- [ ] feat: global rapport-vy i admin-dashboard (issue #129)
 
-- [x] feat: PIN-skydd för /admin (PR #87)
-- [x] Stänga gamla issues #3–#10
-- [x] feat: logg-polling var 5:e sekund (PR #89)
+### Beroenden
+```
+#120 → #121 → #122 → #123
+             ↓
+            #124
+             ↓
+        #125 → #126
+             ↓
+   #127 → #128 → #129
+```
 
-### Klar
-- [x] feat: rebrandning till Lumio — systemprompt, KB (98 poster), frontend (PR #116)
-- [x] feat: hantera flera frågor i samma prompt — HasMultipleQuestions (PR #117)
-- [x] fix: kb.json merge-konflikter + disclaimer "telekomföretag" (PR #118)
+---
 
-### Klar
+## Tidigare sprintar
+
+### Sprint 2 + 3 — Klar
+- [x] Scaffold backend + frontend
+- [x] ChatController, ClaudeService, InputValidationService
+- [x] KnowledgeBaseService (persistent JSON → PostgreSQL)
+- [x] Deploy: Railway (backend) + Vercel (frontend)
+- [x] Admin-dashboard med PIN-skydd
+- [x] Konversationslogg med LogPanel
+- [x] Rebrandning till Lumio (PR #116)
+- [x] HasMultipleQuestions (PR #117)
 - [x] Snabbsvarsknappar vid AI-svar (PR #119)
-- [x] Benchmarktester (issue #11) — stängd, ej relevant efter rebrandning till Lumio
-
-### Kvar att göra
-- [ ] Flerstegskonversation — mer granulär KB-träff vid ämneskifte
-- [ ] Styling av chattgränssnitt (issue #8) — plan diskuterad men EJ godkänd
-- [ ] Städa upp dead code: CacheService.cs (oanvänd) + AddMemoryCache() i Program.cs
-
-## Nästa steg
-- Kontakta företag / visa upp projektet
 
 ---
 
