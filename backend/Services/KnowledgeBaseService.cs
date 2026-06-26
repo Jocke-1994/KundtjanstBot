@@ -28,7 +28,7 @@ public class KnowledgeBaseService
                 var json = File.ReadAllText(seedPath, System.Text.Encoding.UTF8);
                 var entries = JsonSerializer.Deserialize<List<KbEntry>>(json,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
-                foreach (var e in entries) { e.Id = 0; db.KbEntries.Add(e); }
+                foreach (var e in entries) { e.Id = 0; e.CompanyId = 1; db.KbEntries.Add(e); }
                 db.SaveChanges();
                 _logger.LogInformation("KB: {Count} poster seedade från {Path}", entries.Count, seedPath);
             }
@@ -56,7 +56,7 @@ public class KnowledgeBaseService
 
     public void AddEntry(string question, string answer)
     {
-        var entry = new KbEntry { Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };
+        var entry = new KbEntry { CompanyId = 1, Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };
         using var db = _dbFactory.CreateDbContext();
         db.KbEntries.Add(entry);
         db.SaveChanges();
