@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Backend.Data;
+using Backend.Middleware;
 using Backend.Services;
 
 // Npgsql 6+ kräver att DateTime-värden är UTC — detta aktiverar bakåtkompatibelt beteende
@@ -33,11 +34,24 @@ builder.Services.AddHealthChecks();
 builder.Services.AddRateLimiter(options =>
 {
     var cfg = builder.Configuration.GetSection("RateLimit");
-    options.AddFixedWindowLimiter("chat", opt =>
+    var permitLimit = cfg.GetValue<int>("PermitLimit", 60);
+    var windowMinutes = cfg.GetValue<int>("WindowMinutes", 1);
+
+    // Per-tenant rate limiting — partitionerar på CompanyId satt av ApiKeyMiddleware
+    options.AddPolicy("chat", httpContext =>
     {
-        opt.PermitLimit = cfg.GetValue<int>("PermitLimit", 15);
-        opt.Window = TimeSpan.FromMinutes(cfg.GetValue<int>("WindowMinutes", 2));
-        opt.QueueLimit = 0;
+        var companyId = httpContext.Items.TryGetValue("CompanyId", out var id)
+            ? id?.ToString() ?? "unknown"
+            : "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: companyId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permitLimit,
+                Window = TimeSpan.FromMinutes(windowMinutes),
+                QueueLimit = 0
+            });
     });
     options.RejectionStatusCode = 429;
 });
@@ -62,6 +76,7 @@ using (var db = dbFactory.CreateDbContext())
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.UseCors("AllowFrontend");
+app.UseMiddleware<ApiKeyMiddleware>();
 app.UseRateLimiter();
 app.MapHealthChecks("/health");
 app.MapControllers();
