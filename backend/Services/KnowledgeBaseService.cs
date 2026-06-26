@@ -10,7 +10,7 @@ public class KnowledgeBaseService
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly ILogger<KnowledgeBaseService> _logger;
-    private List<KbEntry> _cache;
+    private Dictionary<int, List<KbEntry>> _cache;
     private readonly object _lock = new();
 
     public KnowledgeBaseService(IDbContextFactory<AppDbContext> dbFactory, IWebHostEnvironment env, ILogger<KnowledgeBaseService> logger)
@@ -20,7 +20,8 @@ public class KnowledgeBaseService
 
         using var db = _dbFactory.CreateDbContext();
 
-        if (!db.KbEntries.Any())
+        // Seed kb.json till Lumio (CompanyId=1) om inga poster finns för den tenanten
+        if (!db.KbEntries.Any(e => e.CompanyId == 1))
         {
             var seedPath = Path.Combine(env.ContentRootPath, "Data", "kb.json");
             if (File.Exists(seedPath))
@@ -30,22 +31,29 @@ public class KnowledgeBaseService
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
                 foreach (var e in entries) { e.Id = 0; e.CompanyId = 1; db.KbEntries.Add(e); }
                 db.SaveChanges();
-                _logger.LogInformation("KB: {Count} poster seedade från {Path}", entries.Count, seedPath);
+                _logger.LogInformation("KB: {Count} poster seedade för Lumio (CompanyId=1)", entries.Count);
             }
         }
 
-        _cache = [.. db.KbEntries];
-        _logger.LogInformation("KnowledgeBaseService laddad med {Count} poster", _cache.Count);
+        _cache = db.KbEntries
+            .AsNoTracking()
+            .ToList()
+            .GroupBy(e => e.CompanyId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        _logger.LogInformation("KnowledgeBaseService laddad med {Count} tenants", _cache.Count);
     }
 
-    public KbEntry? FindEntry(string question)
+    public KbEntry? FindEntry(string question, int companyId)
     {
         var normalized = Normalize(question);
         lock (_lock)
         {
+            if (!_cache.TryGetValue(companyId, out var entries)) return null;
+
             KbEntry? best = null;
             int bestDist = int.MaxValue;
-            foreach (var entry in _cache)
+            foreach (var entry in entries)
             {
                 var dist = EditDistance(normalized, Normalize(entry.Question));
                 if (dist <= 2 && dist < bestDist) { best = entry; bestDist = dist; }
@@ -54,17 +62,21 @@ public class KnowledgeBaseService
         }
     }
 
-    public void AddEntry(string question, string answer)
+    public void AddEntry(string question, string answer, int companyId)
     {
-        var entry = new KbEntry { CompanyId = 1, Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };
+        var entry = new KbEntry { CompanyId = companyId, Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };
         using var db = _dbFactory.CreateDbContext();
         db.KbEntries.Add(entry);
         db.SaveChanges();
-        lock (_lock) _cache.Add(entry);
-        _logger.LogInformation("KB: ny post sparad — {Question}", question);
+        lock (_lock)
+        {
+            if (!_cache.ContainsKey(companyId)) _cache[companyId] = [];
+            _cache[companyId].Add(entry);
+        }
+        _logger.LogInformation("KB: ny post sparad för CompanyId={CompanyId} — {Question}", companyId, question);
     }
 
-    public List<string> GetSuggestions(string userMessage, int count = 3)
+    public List<string> GetSuggestions(string userMessage, int companyId, int count = 3)
     {
         var lower = userMessage.ToLowerInvariant();
         var category = lower switch
@@ -82,17 +94,25 @@ public class KnowledgeBaseService
 
         lock (_lock)
         {
+            if (!_cache.TryGetValue(companyId, out var entries)) return [];
+
             var pool = category != null
-                ? _cache.Where(e => e.Category == category && e.Level != "AI").ToList()
-                : _cache.Where(e => e.Level == "B").ToList();
+                ? entries.Where(e => e.Category == category && e.Level != "AI").ToList()
+                : entries.Where(e => e.Level == "B").ToList();
 
             return pool.OrderBy(_ => Guid.NewGuid()).Take(count).Select(e => e.Question).ToList();
         }
     }
 
-    public List<KbEntry> GetAll()
+    public List<KbEntry> GetAll(int? companyId = null)
     {
-        lock (_lock) return [.. _cache];
+        lock (_lock)
+        {
+            if (companyId.HasValue)
+                return _cache.TryGetValue(companyId.Value, out var entries) ? [.. entries] : [];
+
+            return _cache.Values.SelectMany(e => e).ToList();
+        }
     }
 
     private static string Normalize(string s) =>
