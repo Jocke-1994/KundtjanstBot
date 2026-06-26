@@ -41,6 +41,7 @@ public class ChatController : ControllerBase
             var reply = "Jag kan tyvärr bara hjälpa dig med frågor om Lumios tjänster.";
             _logService.Add(new ConversationLog
             {
+                CompanyId = 1,
                 Timestamp = DateTime.UtcNow,
                 Question  = request.Message,
                 Answer    = reply,
@@ -55,6 +56,7 @@ public class ChatController : ControllerBase
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
             _logService.Add(new ConversationLog
             {
+                CompanyId = 1,
                 Timestamp = DateTime.UtcNow,
                 Question  = request.Message,
                 Answer    = entry.Answer,
@@ -68,6 +70,7 @@ public class ChatController : ControllerBase
 
         _logService.Add(new ConversationLog
         {
+            CompanyId = 1,
             Timestamp = DateTime.UtcNow,
             Question  = request.Message,
             Answer    = result.Reply,

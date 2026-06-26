@@ -53,11 +53,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// ── Skapa DB-schema vid startup ───────────────────────────────────────────────
+// ── Kör migrationer vid startup ───────────────────────────────────────────────
 var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
 using (var db = dbFactory.CreateDbContext())
 {
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
