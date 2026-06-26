@@ -12,6 +12,16 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-06-26 (session 15)
+- Granskade och uppdaterade Sprint 4-issues (#120–#129) — lade till Lumio-seed, admin-undantag, per-tenant rate limiting, floating bubble-design och tydligare CORS-krav
+- feat: Company-modell och EF Core-migrationer (PR #130, Closes #120)
+- feat: API-nyckel-middleware och per-tenant rate limiting (PR #131, Closes #121)
+- feat: dynamisk systemprompt per tenant (PR #132, Closes #122)
+- feat: KB och konversationslogg scopade per tenant (PR #133, Closes #123)
+- Fas 1 av Sprint 4 helt klar
+- OBS: VITE_API_KEY=lmb_lumio_demo är satt i Vercel men ej verifierat i produktion ännu
+- Nästa: Fas 2 — issue #124 embed-script (floating bubble + chat.js)
+
+## 2026-06-25 (session 14)
 - feat: API-nyckel-middleware och per-tenant rate limiting (PR #131, Closes #121)
   - ApiKeyMiddleware läser X-Api-Key, slår upp Company i DB, sätter CompanyId i HttpContext.Items
   - Undantar /api/admin, /api/log, /api/kb och /health
