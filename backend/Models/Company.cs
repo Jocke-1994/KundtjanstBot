@@ -8,4 +8,5 @@ public class Company
     public string SystemPrompt { get; set; } = "";
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
+    public string? LogoUrl { get; set; }
 }

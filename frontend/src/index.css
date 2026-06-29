@@ -1603,6 +1603,51 @@ body {
   }
 }
 
+/* ── Logotyp-editor ── */
+
+.company-logo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.company-logo-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.company-logo-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.company-logo-input {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.company-logo-input:focus { border-color: #2563eb; }
+
+.company-logo-preview {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+  display: none;
+  flex-shrink: 0;
+}
+
 /* ── KB-import ── */
 
 .company-kb-import {

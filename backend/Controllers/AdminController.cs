@@ -53,7 +53,7 @@ public class AdminController : ControllerBase
         using var db = _dbFactory.CreateDbContext();
         var companies = await db.Companies
             .OrderBy(c => c.Id)
-            .Select(c => new { c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt })
+            .Select(c => new { c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl })
             .ToListAsync();
 
         return Ok(companies);
@@ -129,8 +129,11 @@ public class AdminController : ControllerBase
         if (request.SystemPrompt is not null)
             company.SystemPrompt = request.SystemPrompt;
 
+        if (request.LogoUrl is not null)
+            company.LogoUrl = string.IsNullOrWhiteSpace(request.LogoUrl) ? null : request.LogoUrl;
+
         await db.SaveChangesAsync();
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl });
     }
 
     [HttpGet("kb/template")]
@@ -314,6 +317,6 @@ public class AdminController : ControllerBase
 }
 
 public record CreateCompanyRequest(string Name, string SystemPrompt);
-public record UpdateCompanyRequest(bool? IsActive, string? SystemPrompt);
+public record UpdateCompanyRequest(bool? IsActive, string? SystemPrompt, string? LogoUrl);
 public record ScrapeRequest(string Url);
 public record ScrapedEntry(string? Category, string? Question, string? Answer);

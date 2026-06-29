@@ -1,0 +1,33 @@
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Backend.Data;
+
+namespace Backend.Controllers;
+
+[ApiController]
+[Route("api/company")]
+[EnableCors("AllowWidget")]
+public class CompanyController : ControllerBase
+{
+    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+
+    public CompanyController(IDbContextFactory<AppDbContext> dbFactory)
+    {
+        _dbFactory = dbFactory;
+    }
+
+    [HttpGet("config")]
+    public async Task<IActionResult> GetConfig()
+    {
+        var companyId = HttpContext.Items["CompanyId"] as int? ?? 1;
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies
+            .Where(c => c.Id == companyId)
+            .Select(c => new { c.Name, c.LogoUrl })
+            .FirstOrDefaultAsync();
+
+        if (company == null) return NotFound();
+        return Ok(new { name = company.Name, logoUrl = company.LogoUrl });
+    }
+}
