@@ -76,6 +76,27 @@ public class AdminController : ControllerBase
         return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt });
     }
 
+    [HttpDelete("companies/{id:int}")]
+    public async Task<IActionResult> DeleteCompany(
+        int id,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        if (id == 1)
+            return BadRequest(new { error = "Demo-tenanten kan inte tas bort." });
+
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies.FindAsync(id);
+        if (company == null)
+            return NotFound(new { error = "Företag hittades inte." });
+
+        db.Companies.Remove(company);
+        await db.SaveChangesAsync();
+        return Ok(new { deleted = id });
+    }
+
     [HttpPatch("companies/{id:int}")]
     public async Task<IActionResult> UpdateCompany(
         int id,

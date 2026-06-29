@@ -13,6 +13,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [form, setForm] = useState({ name: "", systemPrompt: "" });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   async function fetchCompanies() {
     try {
@@ -60,6 +61,22 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
       setExpandedId(null);
     }
     setSavingId(null);
+  }
+
+  async function deleteCompany(company) {
+    if (!window.confirm(`Ta bort "${company.name}"? Detta kan inte ångras.`)) return;
+    setDeletingId(company.id);
+    const res = await fetch(`${API_URL}/api/admin/companies/${company.id}`, {
+      method: "DELETE",
+      headers: { "X-Admin-Token": token },
+    });
+    if (res.status === 401) { onSessionExpired(); return; }
+    if (res.ok) setCompanies(prev => prev.filter(c => c.id !== company.id));
+    else {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || "Kunde inte ta bort företaget.");
+    }
+    setDeletingId(null);
   }
 
   async function createCompany(e) {
@@ -144,6 +161,16 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                 >
                   Systemprompt
                 </button>
+                {c.id !== 1 && (
+                  <button
+                    className="company-btn company-btn--delete"
+                    onClick={() => deleteCompany(c)}
+                    disabled={deletingId === c.id}
+                    title="Ta bort företag"
+                  >
+                    {deletingId === c.id ? "..." : "✕"}
+                  </button>
+                )}
               </div>
             </div>
 
