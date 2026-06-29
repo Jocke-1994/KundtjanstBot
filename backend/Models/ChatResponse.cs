@@ -8,6 +8,7 @@ public class ChatResponse
     public int TokensIn { get; set; }
     public int TokensOut { get; set; }
     public List<string> Suggestions { get; set; } = [];
+    public int ConversationLogId { get; set; }
 }
 
 public record ClaudeResult(string Reply, int TokensIn, int TokensOut, long LatencyMs);

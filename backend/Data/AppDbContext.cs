@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<Company> Companies { get; set; }
     public DbSet<ConversationLog> Logs { get; set; }
     public DbSet<KbEntry> KbEntries { get; set; }
+    public DbSet<Feedback> Feedbacks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +27,18 @@ public class AppDbContext : DbContext
             .HasOne(l => l.Company)
             .WithMany()
             .HasForeignKey(l => l.CompanyId);
+
+        modelBuilder.Entity<Feedback>()
+            .HasOne(f => f.ConversationLog)
+            .WithMany()
+            .HasForeignKey(f => f.ConversationLogId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Feedback>()
+            .HasOne(f => f.Company)
+            .WithMany()
+            .HasForeignKey(f => f.CompanyId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Company>().HasData(new Company
         {
