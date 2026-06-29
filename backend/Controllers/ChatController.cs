@@ -53,7 +53,7 @@ public class ChatController : ControllerBase
         if (!_inputValidationService.IsSafe(request.Message))
         {
             var reply = "Jag kan tyvärr bara hjälpa dig med frågor om våra tjänster.";
-            _logService.Add(new ConversationLog
+            var blockedId = _logService.Add(new ConversationLog
             {
                 CompanyId = companyId,
                 Timestamp = DateTime.UtcNow,
@@ -61,14 +61,14 @@ public class ChatController : ControllerBase
                 Answer    = reply,
                 Source    = "blocked",
             });
-            return Ok(new ChatResponse { Reply = reply, Source = "blocked" });
+            return Ok(new ChatResponse { Reply = reply, Source = "blocked", ConversationLogId = blockedId });
         }
 
         var entry = HasMultipleQuestions(request.Message) ? null : _kb.FindEntry(request.Message, companyId);
         if (entry != null)
         {
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
-            _logService.Add(new ConversationLog
+            var kbId = _logService.Add(new ConversationLog
             {
                 CompanyId = companyId,
                 Timestamp = DateTime.UtcNow,
@@ -76,13 +76,13 @@ public class ChatController : ControllerBase
                 Answer    = entry.Answer,
                 Source    = "kb",
             });
-            return Ok(new ChatResponse { Reply = entry.Answer, Source = "kb" });
+            return Ok(new ChatResponse { Reply = entry.Answer, Source = "kb", ConversationLogId = kbId });
         }
 
         var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt);
         _kb.AddEntry(request.Message, result.Reply, companyId);
 
-        _logService.Add(new ConversationLog
+        var aiId = _logService.Add(new ConversationLog
         {
             CompanyId = companyId,
             Timestamp = DateTime.UtcNow,
@@ -96,12 +96,13 @@ public class ChatController : ControllerBase
 
         return Ok(new ChatResponse
         {
-            Reply       = result.Reply,
-            Source      = "ai",
-            LatencyMs   = result.LatencyMs,
-            TokensIn    = result.TokensIn,
-            TokensOut   = result.TokensOut,
-            Suggestions = _kb.GetSuggestions(request.Message, companyId),
+            Reply              = result.Reply,
+            Source             = "ai",
+            LatencyMs          = result.LatencyMs,
+            TokensIn           = result.TokensIn,
+            TokensOut          = result.TokensOut,
+            Suggestions        = _kb.GetSuggestions(request.Message, companyId),
+            ConversationLogId  = aiId,
         });
     }
 }

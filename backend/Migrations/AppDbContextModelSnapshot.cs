@@ -67,6 +67,38 @@ namespace backend.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Backend.Models.Feedback", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ConversationLogId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsPositive")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("ConversationLogId");
+
+                    b.ToTable("Feedbacks");
+                });
+
             modelBuilder.Entity("Backend.Models.ConversationLog", b =>
                 {
                     b.Property<int>("Id")
@@ -163,6 +195,24 @@ namespace backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("Backend.Models.Feedback", b =>
+                {
+                    b.HasOne("Backend.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.ConversationLog", "ConversationLog")
+                        .WithMany()
+                        .HasForeignKey("ConversationLogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                    b.Navigation("ConversationLog");
                 });
 #pragma warning restore 612, 618
         }

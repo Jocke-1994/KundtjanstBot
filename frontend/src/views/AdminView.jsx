@@ -112,7 +112,7 @@ export default function AdminView() {
     setLogRefresh((r) => r + 1);
 
     startQueue(allSteps, () => {
-      setPendingAnswer({ reply: data.reply, source });
+      setPendingAnswer({ reply: data.reply, source, conversationLogId: data.conversationLogId });
     });
   }, [startQueue]);
 

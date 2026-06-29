@@ -16,7 +16,7 @@ public class ConversationLogService
         _logger = logger;
     }
 
-    public void Add(ConversationLog log)
+    public int Add(ConversationLog log)
     {
         log.Id = 0;
         log.Timestamp = DateTime.UtcNow;
@@ -33,6 +33,7 @@ public class ConversationLogService
         }
 
         _logger.LogInformation("Logg sparad: id={Id}", log.Id);
+        return log.Id;
     }
 
     public List<ConversationLog> GetAll(int? companyId = null)

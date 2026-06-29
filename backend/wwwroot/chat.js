@@ -29,6 +29,16 @@
     '#lumio-input:focus{border-color:#2563eb}',
     '#lumio-send{background:#2563eb;color:#fff;border:none;border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
     '#lumio-send:disabled{background:#93c5fd;cursor:not-allowed}',
+    '.lumio-feedback{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:2px}',
+    '.lumio-fb-btn{background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;opacity:.6;transition:opacity .15s}',
+    '.lumio-fb-btn:hover{opacity:1}',
+    '.lumio-fb-thanks{font-size:12px;color:#64748b}',
+    '.lumio-fb-form{display:flex;flex-direction:column;gap:6px;margin-top:4px}',
+    '.lumio-fb-input{border:1px solid #d1d5db;border-radius:6px;padding:6px 10px;font-size:13px;font-family:inherit;outline:none;resize:none}',
+    '.lumio-fb-input:focus{border-color:#2563eb}',
+    '.lumio-fb-actions{display:flex;gap:6px}',
+    '.lumio-fb-submit{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
+    '.lumio-fb-cancel{background:#f1f5f9;color:#475569;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
     '@media(max-width:420px){#lumio-window{width:calc(100vw - 16px);right:8px;bottom:88px}}'
   ].join('');
   document.head.appendChild(style);
@@ -154,11 +164,14 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var data = await res.json();
       var reply = data.reply || 'Inget svar från servern.';
+      var logId = data.conversationLogId || null;
 
       typingDiv.innerHTML = '';
       typingDiv.textContent = reply;
       messages.push({ role: 'bot', content: reply });
       saveHistory(messages);
+
+      if (logId) renderFeedback(typingDiv.parentNode || msgContainer, logId, typingDiv);
     } catch (err) {
       typingDiv.innerHTML = '';
       typingDiv.textContent = 'Något gick fel. Försök igen.';
@@ -170,6 +183,91 @@
       msgContainer.scrollTop = msgContainer.scrollHeight;
       input.focus();
     }
+  }
+
+  // ── Feedback (tumme upp/ner) ──────────────────────────────────────────────────
+  function renderFeedback(container, logId, afterEl) {
+    var row = document.createElement('div');
+    row.className = 'lumio-feedback';
+
+    var likeBtn = document.createElement('button');
+    likeBtn.className = 'lumio-fb-btn';
+    likeBtn.textContent = '👍';
+    likeBtn.title = 'Bra svar';
+
+    var dislikeBtn = document.createElement('button');
+    dislikeBtn.className = 'lumio-fb-btn';
+    dislikeBtn.textContent = '👎';
+    dislikeBtn.title = 'Dåligt svar';
+
+    row.appendChild(likeBtn);
+    row.appendChild(dislikeBtn);
+
+    if (afterEl && afterEl.parentNode === container) {
+      container.insertBefore(row, afterEl.nextSibling);
+    } else {
+      container.appendChild(row);
+    }
+
+    async function postFeedback(isPositive, comment) {
+      try {
+        await fetch(backendUrl + '/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+          body: JSON.stringify({ conversationLogId: logId, isPositive: isPositive, comment: comment || null })
+        });
+      } catch (e) {}
+    }
+
+    likeBtn.addEventListener('click', function () {
+      postFeedback(true, null);
+      row.innerHTML = '<span class="lumio-fb-thanks">✓ Tack!</span>';
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    });
+
+    dislikeBtn.addEventListener('click', function () {
+      row.innerHTML = '';
+      var form = document.createElement('div');
+      form.className = 'lumio-fb-form';
+
+      var inp = document.createElement('input');
+      inp.className = 'lumio-fb-input';
+      inp.placeholder = 'Vad var problemet?';
+
+      var actions = document.createElement('div');
+      actions.className = 'lumio-fb-actions';
+
+      var submitBtn = document.createElement('button');
+      submitBtn.className = 'lumio-fb-submit';
+      submitBtn.textContent = 'Skicka';
+
+      var cancelBtn = document.createElement('button');
+      cancelBtn.className = 'lumio-fb-cancel';
+      cancelBtn.textContent = 'Avbryt';
+
+      actions.appendChild(submitBtn);
+      actions.appendChild(cancelBtn);
+      form.appendChild(inp);
+      form.appendChild(actions);
+      row.appendChild(form);
+      inp.focus();
+
+      submitBtn.addEventListener('click', function () {
+        postFeedback(false, inp.value.trim());
+        row.innerHTML = '<span class="lumio-fb-thanks">✓ Tack för din feedback!</span>';
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      });
+
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') submitBtn.click();
+      });
+
+      cancelBtn.addEventListener('click', function () {
+        row.innerHTML = '';
+        row.appendChild(likeBtn);
+        row.appendChild(dislikeBtn);
+      });
+    });
   }
 
   sendBtn.addEventListener('click', sendMessage);

@@ -15,6 +15,8 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feedbackStates, setFeedbackStates] = useState({});
+  const [commentDrafts, setCommentDrafts] = useState({});
   const bottomRef = useRef(null);
 
   const handleTranscript = useCallback((text) => {
@@ -36,6 +38,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
         content: pendingAnswer.reply,
         source: pendingAnswer.source,
         suggestions: pendingAnswer.suggestions ?? [],
+        logId: pendingAnswer.conversationLogId,
       },
     ]);
     setLoading(false);
@@ -72,6 +75,36 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     }
   };
 
+  async function sendFeedback(logId, isPositive, comment, msgIndex) {
+    try {
+      await fetch(`${API_URL}/api/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
+        body: JSON.stringify({ conversationLogId: logId, isPositive, comment: comment ?? null }),
+      });
+    } catch {}
+    setFeedbackStates((prev) => ({ ...prev, [msgIndex]: "done" }));
+  }
+
+  function handleLike(logId, msgIndex) {
+    setFeedbackStates((prev) => ({ ...prev, [msgIndex]: "liked" }));
+    sendFeedback(logId, true, null, msgIndex);
+  }
+
+  function handleDislike(msgIndex) {
+    setFeedbackStates((prev) => ({ ...prev, [msgIndex]: "commenting" }));
+  }
+
+  function handleCommentSubmit(logId, msgIndex) {
+    const comment = commentDrafts[msgIndex] ?? "";
+    sendFeedback(logId, false, comment, msgIndex);
+  }
+
+  function handleCommentCancel(msgIndex) {
+    setFeedbackStates((prev) => ({ ...prev, [msgIndex]: null }));
+    setCommentDrafts((prev) => ({ ...prev, [msgIndex]: "" }));
+  }
+
   return (
     <div className="chat-container">
       <div className="chat-header">
@@ -92,6 +125,38 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
                     {s}
                   </button>
                 ))}
+              </div>
+            )}
+            {m.role === "assistant" && m.logId && (
+              <div className="feedback-row">
+                {!feedbackStates[i] && (
+                  <>
+                    <button className="feedback-btn feedback-btn--like" onClick={() => handleLike(m.logId, i)} title="Bra svar">👍</button>
+                    <button className="feedback-btn feedback-btn--dislike" onClick={() => handleDislike(i)} title="Dåligt svar">👎</button>
+                  </>
+                )}
+                {feedbackStates[i] === "liked" && (
+                  <span className="feedback-thanks">✓ Tack!</span>
+                )}
+                {feedbackStates[i] === "commenting" && (
+                  <div className="feedback-comment">
+                    <input
+                      className="feedback-comment-input"
+                      placeholder="Vad var problemet?"
+                      value={commentDrafts[i] ?? ""}
+                      onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [i]: e.target.value }))}
+                      onKeyDown={(e) => e.key === "Enter" && handleCommentSubmit(m.logId, i)}
+                      autoFocus
+                    />
+                    <div className="feedback-comment-actions">
+                      <button className="feedback-btn feedback-btn--submit" onClick={() => handleCommentSubmit(m.logId, i)}>Skicka</button>
+                      <button className="feedback-btn feedback-btn--cancel" onClick={() => handleCommentCancel(i)}>Avbryt</button>
+                    </div>
+                  </div>
+                )}
+                {feedbackStates[i] === "done" && (
+                  <span className="feedback-thanks">✓ Tack för din feedback!</span>
+                )}
               </div>
             )}
           </div>

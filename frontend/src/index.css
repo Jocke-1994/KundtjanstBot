@@ -1602,3 +1602,93 @@ body {
     height: 10px;
   }
 }
+
+/* ── Feedback (tumme upp/ner) ── */
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-left: 2px;
+  min-height: 28px;
+}
+
+.feedback-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 6px;
+  opacity: 0.55;
+  transition: opacity 0.15s, background 0.15s;
+  line-height: 1;
+}
+
+.feedback-btn:hover {
+  opacity: 1;
+  background: #f1f5f9;
+}
+
+.feedback-btn--submit {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.feedback-btn--submit:hover {
+  background: #1d4ed8;
+}
+
+.feedback-btn--cancel {
+  background: #f1f5f9;
+  color: #475569;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.feedback-btn--cancel:hover {
+  background: #e2e8f0;
+}
+
+.feedback-thanks {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.feedback-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.feedback-comment-input {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+}
+
+.feedback-comment-input:focus {
+  border-color: #2563eb;
+}
+
+.feedback-comment-actions {
+  display: flex;
+  gap: 6px;
+}
