@@ -12,8 +12,8 @@
 - [x] feat: chat.js embed-script för extern integration (issue #124, PR #134 + #135)
 
 ### Fas 3 — Feedback
-- [ ] feat: Feedback-modell och endpoint (issue #125)
-- [ ] feat: tumme upp/ner i chattwidgeten (issue #126)
+- [x] feat: Feedback-modell och endpoint (issue #125, PR #141)
+- [x] feat: tumme upp/ner i chattwidgeten (issue #126, PR #141)
 
 ### Fas 4 — Rapporter och företagshantering
 - [x] feat: företagshantering i admin-dashboard (issue #127, PR #136)
