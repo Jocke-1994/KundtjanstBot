@@ -11,6 +11,12 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16 forts. 5)
+- feat: CSV-import av KB per tenant i admin (PR #145, Closes #142)
+  - GET /api/admin/kb/template — laddar ner CSV-mall
+  - POST /api/admin/kb/import/{companyId} — parsar och sparar KbEntries, uppdaterar cache
+  - "Importera KB"-panel per företagskort i CompaniesPanel
+
 ## 2026-06-29 (session 16 forts. 4)
 - feat: levande chat-bubbla med pratbubbla (PR #144, Closes #143)
   - Bubblan glider in nerifrån vid sidladdning
