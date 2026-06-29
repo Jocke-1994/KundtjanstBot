@@ -17,8 +17,8 @@
 
 ### Fas 4 — Rapporter och företagshantering
 - [x] feat: företagshantering i admin-dashboard (issue #127, PR #136)
-- [ ] feat: rapport-vy per tenant i admin-dashboard (issue #128)
-- [ ] feat: global rapport-vy i admin-dashboard (issue #129)
+- [x] feat: rapport-vy per tenant i admin-dashboard (issue #128, PR #139)
+- [x] feat: global rapport-vy i admin-dashboard (issue #129, PR #139)
 
 ### Beroenden
 ```

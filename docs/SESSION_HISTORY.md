@@ -11,6 +11,17 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16 forts. 2)
+- feat: rapporter per tenant och global översikt (PR #139, Closes #128 + #129)
+  - ReportsController: GET /api/admin/reports/global och /{companyId}
+  - ReportsPanel.jsx: global översikt + tenant-detalj (källfördelning, daglig volym, top 10 frågor)
+  - Sidebar.jsx: lagt till Rapporter som menyval
+- feat: ta bort företag och mockdata (PR #140)
+  - DELETE /api/admin/companies/{id}, skyddar Lumio (id=1)
+  - CompaniesPanel: röd ✕-knapp per rad med bekräftelsedialog
+  - Startup-seed av 3 mockföretag i Development (Elbolaget AB, BankDemo Sverige, Försäkringsbolaget)
+- Sprint 4 i stort sett klar — återstår feedback (#125-#126)
+
 ## 2026-06-29 (session 16 forts.)
 - feat: företagshantering med sidebar i admin-dashboard (PR #136, Closes #127)
   - AdminController: GET/POST/PATCH /api/admin/companies med X-Admin-Token-skydd
