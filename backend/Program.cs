@@ -25,6 +25,11 @@ builder.Services.AddDbContextFactory<AppDbContext>(options => options.UseNpgsql(
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ClaudeService>();
+builder.Services.AddHttpClient("scraper", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (compatible; LumioBot/1.0; +https://lumio.se)");
+});
 builder.Services.AddSingleton<KnowledgeBaseService>();
 builder.Services.AddSingleton<InputValidationService>();
 builder.Services.AddSingleton<ConversationLogService>();

@@ -15,13 +15,23 @@ public class AdminController : ControllerBase
     private readonly IConfiguration _config;
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly KnowledgeBaseService _kb;
+    private readonly ClaudeService _claude;
+    private readonly IHttpClientFactory _httpFactory;
 
-    public AdminController(AdminTokenService tokenService, IConfiguration config, IDbContextFactory<AppDbContext> dbFactory, KnowledgeBaseService kb)
+    public AdminController(
+        AdminTokenService tokenService,
+        IConfiguration config,
+        IDbContextFactory<AppDbContext> dbFactory,
+        KnowledgeBaseService kb,
+        ClaudeService claude,
+        IHttpClientFactory httpFactory)
     {
         _tokenService = tokenService;
         _config = config;
         _dbFactory = dbFactory;
         _kb = kb;
+        _claude = claude;
+        _httpFactory = httpFactory;
     }
 
     [HttpPost("verify")]
@@ -191,6 +201,102 @@ public class AdminController : ControllerBase
         return Ok(new { imported = count });
     }
 
+    [HttpPost("kb/scrape/{companyId:int}")]
+    public async Task<IActionResult> ScrapeKb(
+        int companyId,
+        [FromHeader(Name = "X-Admin-Token")] string? token,
+        [FromBody] ScrapeRequest request)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        using var db = _dbFactory.CreateDbContext();
+        if (!await db.Companies.AnyAsync(c => c.Id == companyId))
+            return NotFound(new { error = "Företag hittades inte." });
+
+        if (string.IsNullOrWhiteSpace(request.Url) ||
+            !Uri.TryCreate(request.Url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != "http" && uri.Scheme != "https"))
+            return BadRequest(new { error = "Ogiltig URL. Ange en fullständig URL med http:// eller https://." });
+
+        string html;
+        try
+        {
+            var http = _httpFactory.CreateClient("scraper");
+            html = await http.GetStringAsync(uri);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { error = $"Kunde inte hämta sidan: {ex.Message}" });
+        }
+
+        var content = StripHtml(html);
+        if (content.Length < 100)
+            return BadRequest(new { error = "Sidan verkade tom eller JavaScript-renderad. Prova en annan URL eller använd CSV-import." });
+
+        const string systemPrompt =
+            "Du är ett verktyg som extraherar FAQ-information från webbsideinnehåll.\n\n" +
+            "Returnera ENBART ett JSON-array på detta format, utan förklaring, utan markdown-kodblock:\n" +
+            "[{\"category\":\"Faktura\",\"question\":\"Hur betalar jag?\",\"answer\":\"Du betalar via autogiro.\"}]\n\n" +
+            "Regler:\n" +
+            "- Extrahera 10–30 relevanta frågor och svar\n" +
+            "- Svaren ska vara kompletta och användbara som kundtjänstsvar på svenska\n" +
+            "- Kategorier ska vara korta (1–3 ord) på svenska\n" +
+            "- Om sidan saknar Q&A-material, returnera []\n" +
+            "- Returnera BARA JSON-arrayen, absolut inget annat";
+
+        var raw = await _claude.ExtractAsync(systemPrompt, content);
+
+        // Strippa eventuella markdown-kodblock
+        var json = System.Text.RegularExpressions.Regex
+            .Replace(raw.Trim(), @"^```\w*\n?|```$", "", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Trim();
+
+        List<ScrapedEntry>? pairs;
+        try
+        {
+            pairs = System.Text.Json.JsonSerializer.Deserialize<List<ScrapedEntry>>(json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch
+        {
+            return StatusCode(500, new { error = "Claude returnerade ett oväntat format. Försök igen." });
+        }
+
+        if (pairs == null || pairs.Count == 0)
+            return BadRequest(new { error = "Inga FAQ-par kunde extraheras från sidan. Prova en mer specifik URL (t.ex. /support eller /faq)." });
+
+        var entries = pairs
+            .Where(p => !string.IsNullOrWhiteSpace(p.Question) && !string.IsNullOrWhiteSpace(p.Answer))
+            .Select(p => new KbEntry
+            {
+                CompanyId = companyId,
+                Category  = p.Category?.Trim() ?? "Övrigt",
+                Question  = p.Question!.Trim(),
+                Answer    = p.Answer!.Trim(),
+                Level     = "B",
+            }).ToList();
+
+        var count = _kb.ImportEntries(entries);
+        return Ok(new { imported = count, url = uri.ToString() });
+    }
+
+    private static string StripHtml(string html)
+    {
+        // Ta bort script- och style-block helt
+        html = System.Text.RegularExpressions.Regex.Replace(
+            html, @"<(script|style)[^>]*>.*?</\1>", "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+        // Ta bort alla HTML-taggar
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"<[^>]+>", " ");
+        // Avkoda HTML-entiteter
+        html = System.Net.WebUtility.HtmlDecode(html);
+        // Normalisera whitespace
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\s+", " ").Trim();
+        // Begränsa till 12 000 tecken för att hålla tokenkostnaden nere
+        return html.Length > 12000 ? html[..12000] : html;
+    }
+
     private static List<string> ParseCsvLine(string line)
     {
         var fields  = new List<string>();
@@ -209,3 +315,5 @@ public class AdminController : ControllerBase
 
 public record CreateCompanyRequest(string Name, string SystemPrompt);
 public record UpdateCompanyRequest(bool? IsActive, string? SystemPrompt);
+public record ScrapeRequest(string Url);
+public record ScrapedEntry(string? Category, string? Question, string? Answer);
