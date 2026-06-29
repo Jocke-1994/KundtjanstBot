@@ -78,6 +78,21 @@ var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>
 using (var db = dbFactory.CreateDbContext())
 {
     db.Database.Migrate();
+
+    // Seed mockföretag i Development om de saknas
+    if (app.Environment.IsDevelopment())
+    {
+        var mockCompanies = new[]
+        {
+            new Backend.Models.Company { Name = "Elbolaget AB",    ApiKey = "lmb_elbolaget_demo", SystemPrompt = "Du är en kundtjänstbot för Elbolaget AB och hjälper kunder med frågor om elavtal, förbrukning och fakturor.", IsActive = true,  CreatedAt = DateTime.UtcNow },
+            new Backend.Models.Company { Name = "BankDemo Sverige", ApiKey = "lmb_bankdemo_demo",  SystemPrompt = "Du är en kundtjänstbot för BankDemo Sverige och hjälper kunder med frågor om konton, kort och lån.",          IsActive = false, CreatedAt = DateTime.UtcNow },
+            new Backend.Models.Company { Name = "Försäkringsbolaget", ApiKey = "lmb_forsakring_demo", SystemPrompt = "Du är en kundtjänstbot för Försäkringsbolaget och hjälper kunder med frågor om försäkringar och skadeärenden.", IsActive = true, CreatedAt = DateTime.UtcNow },
+        };
+        foreach (var c in mockCompanies)
+            if (!db.Companies.Any(x => x.ApiKey == c.ApiKey))
+                db.Companies.Add(c);
+        db.SaveChanges();
+    }
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
