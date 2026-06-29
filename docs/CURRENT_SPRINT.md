@@ -16,7 +16,7 @@
 - [ ] feat: tumme upp/ner i chattwidgeten (issue #126)
 
 ### Fas 4 — Rapporter och företagshantering
-- [ ] feat: företagshantering i admin-dashboard (issue #127)
+- [x] feat: företagshantering i admin-dashboard (issue #127, PR #136)
 - [ ] feat: rapport-vy per tenant i admin-dashboard (issue #128)
 - [ ] feat: global rapport-vy i admin-dashboard (issue #129)
 

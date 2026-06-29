@@ -11,6 +11,15 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16 forts.)
+- feat: företagshantering med sidebar i admin-dashboard (PR #136, Closes #127)
+  - AdminController: GET/POST/PATCH /api/admin/companies med X-Admin-Token-skydd
+  - Sidebar.jsx: glider in från vänster med backdrop, menyval Chatt och Företag
+  - CompaniesPanel.jsx: lista tenants, kopiera API-nyckel, toggle aktiv/inaktiv, redigera systemprompt, skapa nytt företag
+  - AdminView.jsx: hamburger-knapp, sidebar-state, activeView-routing
+- Hoppade över Fas 3 (#125-#126, feedback) — körde direkt på #127 per användarens önskemål
+- Nästa: rapporter per tenant (#128) eller global rapport (#129)
+
 ## 2026-06-29 (session 16)
 - feat: chat.js embed-script för extern integration (PR #134, Closes #124)
   - wwwroot/chat.js: floating bubble-widget, injicerar all CSS, skickar X-Api-Key, sparar historik i sessionStorage
