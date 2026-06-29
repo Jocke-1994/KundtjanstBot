@@ -20,6 +20,18 @@
 - [x] feat: rapport-vy per tenant i admin-dashboard (issue #128, PR #139)
 - [x] feat: global rapport-vy i admin-dashboard (issue #129, PR #139)
 
+### Fas 5 — Widget-förbättringar och KB-verktyg
+- [x] feat: levande chat-bubbla med animerad hälsning (issue #143, PR #144)
+- [x] feat: CSV-import av KB per tenant (issue #142, PR #145)
+- [x] feat: auto-generera KB från webbplats-URL med AI (issue #146, PR #147)
+- [x] feat: företagslogotyp i chat-bubblan (issue #148, PR #149) ⚠️ Railway-deploy ej verifierat — kontrollera vid /start
+
+### Nästa sprint (förslag)
+- [ ] Verifiera PR #149 / logotyp-funktionen på Railway
+- [ ] Statistik/feedback-vy i admin (visa 👍/👎 per tenant)
+- [ ] Rensa gamla KB-poster per tenant (DELETE endpoint)
+- [ ] Onboarding-flöde för ny tenant (wizard i admin)
+
 ### Beroenden
 ```
 #120 → #121 → #122 → #123
