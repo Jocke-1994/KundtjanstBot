@@ -11,6 +11,16 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16)
+- feat: chat.js embed-script för extern integration (PR #134, Closes #124)
+  - wwwroot/chat.js: floating bubble-widget, injicerar all CSS, skickar X-Api-Key, sparar historik i sessionStorage
+  - Program.cs: AllowWidget CORS-policy (AllowAnyOrigin) + UseStaticFiles
+  - ChatController: [EnableCors("AllowWidget")]
+  - frontend/index.html: script-tag med %VITE_API_URL%/%VITE_API_KEY% för lokal testning
+- fix: animerad typindikator med studsande prickar (PR #135)
+  - Ersätter statisk '...' med tre CSS-animerade prickar (keyframe bounce, staggered delay)
+- Nästa: Fas 3 — issue #125 Feedback-modell och endpoint
+
 ## 2026-06-26 (session 15)
 - Granskade och uppdaterade Sprint 4-issues (#120–#129) — lade till Lumio-seed, admin-undantag, per-tenant rate limiting, floating bubble-design och tydligare CORS-krav
 - feat: Company-modell och EF Core-migrationer (PR #130, Closes #120)

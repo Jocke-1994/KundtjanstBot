@@ -9,7 +9,7 @@
 - [x] feat: KB och konversationslogg scopade per tenant (issue #123, PR #133)
 
 ### Fas 2 — Embed-script
-- [ ] feat: chat.js embed-script för extern integration (issue #124)
+- [x] feat: chat.js embed-script för extern integration (issue #124, PR #134 + #135)
 
 ### Fas 3 — Feedback
 - [ ] feat: Feedback-modell och endpoint (issue #125)
