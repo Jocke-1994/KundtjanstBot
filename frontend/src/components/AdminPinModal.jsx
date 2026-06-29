@@ -25,7 +25,7 @@ export default function AdminPinModal({ onSuccess }) {
         return;
       }
       const { token } = await res.json();
-      sessionStorage.setItem("admin_token", token);
+      localStorage.setItem("admin_token", token);
       onSuccess(token);
     } catch {
       setError("Kunde inte nå servern.");

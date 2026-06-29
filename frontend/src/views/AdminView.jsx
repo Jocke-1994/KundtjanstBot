@@ -12,7 +12,7 @@ const MIN_LOG_HEIGHT = 40;
 const DEFAULT_LOG_HEIGHT = 210;
 
 export default function AdminView() {
-  const [token, setToken] = useState(() => sessionStorage.getItem("admin_token") ?? "");
+  const [token, setToken] = useState(() => localStorage.getItem("admin_token") ?? "");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeView, setActiveView] = useState("chatt");
   const [events, setEvents] = useState([]);
@@ -120,7 +120,7 @@ export default function AdminView() {
   }, []);
 
   const handleSessionExpired = useCallback(() => {
-    sessionStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_token");
     setToken("");
   }, []);
 
