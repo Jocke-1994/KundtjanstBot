@@ -14,6 +14,9 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [kbOpenId, setKbOpenId] = useState(null);
+  const [importingId, setImportingId] = useState(null);
+  const [importResults, setImportResults] = useState({});
 
   async function fetchCompanies() {
     try {
@@ -107,6 +110,42 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     });
   }
 
+  async function downloadTemplate() {
+    const res = await fetch(`${API_URL}/api/admin/kb/template`, {
+      headers: { "X-Admin-Token": token },
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kb-mall.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importCsv(companyId, file) {
+    if (!file) return;
+    setImportingId(companyId);
+    setImportResults((prev) => ({ ...prev, [companyId]: null }));
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(`${API_URL}/api/admin/kb/import/${companyId}`, {
+      method: "POST",
+      headers: { "X-Admin-Token": token },
+      body: form,
+    });
+    if (res.status === 401) { onSessionExpired(); return; }
+    const data = await res.json().catch(() => ({}));
+    setImportResults((prev) => ({
+      ...prev,
+      [companyId]: res.ok
+        ? { count: data.imported }
+        : { error: data.error || "Något gick fel." },
+    }));
+    setImportingId(null);
+  }
+
   function toggleExpand(company) {
     if (expandedId === company.id) {
       setExpandedId(null);
@@ -161,6 +200,12 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                 >
                   Systemprompt
                 </button>
+                <button
+                  className={`company-btn company-btn--kb ${kbOpenId === c.id ? "company-btn--edit-active" : ""}`}
+                  onClick={() => setKbOpenId(kbOpenId === c.id ? null : c.id)}
+                >
+                  Importera KB
+                </button>
                 {c.id !== 1 && (
                   <button
                     className="company-btn company-btn--delete"
@@ -173,6 +218,38 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                 )}
               </div>
             </div>
+
+            {kbOpenId === c.id && (
+              <div className="company-kb-import">
+                <div className="company-kb-header">
+                  <span className="company-kb-title">Importera kunskapsbas</span>
+                  <button className="company-kb-template" onClick={downloadTemplate}>
+                    Ladda ner mall (CSV)
+                  </button>
+                </div>
+                <p className="company-kb-hint">
+                  Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga. Ladda sedan upp filen nedan.
+                </p>
+                <input
+                  className="company-kb-file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  disabled={importingId === c.id}
+                  onChange={(e) => importCsv(c.id, e.target.files?.[0])}
+                />
+                {importingId === c.id && (
+                  <p className="company-kb-status company-kb-status--loading">Importerar...</p>
+                )}
+                {importResults[c.id]?.count != null && (
+                  <p className="company-kb-status company-kb-status--ok">
+                    ✓ {importResults[c.id].count} frågor importerade
+                  </p>
+                )}
+                {importResults[c.id]?.error && (
+                  <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
+                )}
+              </div>
+            )}
 
             {expandedId === c.id && (
               <div className="company-prompt-edit">

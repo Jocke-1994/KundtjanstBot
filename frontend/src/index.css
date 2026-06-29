@@ -1603,6 +1603,64 @@ body {
   }
 }
 
+/* ── KB-import ── */
+
+.company-kb-import {
+  padding: 14px 16px;
+  border-top: 1px solid #e5e7eb;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.company-kb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.company-kb-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.company-kb-template {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #2563eb;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.company-kb-template:hover {
+  background: #eff6ff;
+}
+
+.company-kb-hint {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.company-kb-file {
+  font-size: 13px;
+}
+
+.company-kb-status {
+  font-size: 13px;
+  margin: 0;
+}
+
+.company-kb-status--loading { color: #6b7280; }
+.company-kb-status--ok      { color: #16a34a; font-weight: 500; }
+.company-kb-status--error   { color: #dc2626; }
+
 /* ── Feedback (tumme upp/ner) ── */
 
 .feedback-row {
