@@ -19,6 +19,11 @@
     '.lumio-msg.bot{background:#f0f4ff;color:#1e293b;align-self:flex-start;border-bottom-left-radius:3px}',
     '.lumio-msg.user{background:#2563eb;color:#fff;align-self:flex-end;border-bottom-right-radius:3px}',
     '.lumio-msg.error{background:#fee2e2;color:#b91c1c}',
+    '@keyframes lumio-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}',
+    '.lumio-typing{display:flex;align-items:center;gap:5px;padding:4px 2px}',
+    '.lumio-typing span{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block;animation:lumio-bounce 1.1s infinite}',
+    '.lumio-typing span:nth-child(2){animation-delay:.18s}',
+    '.lumio-typing span:nth-child(3){animation-delay:.36s}',
     '#lumio-footer{padding:12px;border-top:1px solid #e5e7eb;display:flex;gap:8px}',
     '#lumio-input{flex:1;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;outline:none;resize:none;height:40px;font-family:inherit}',
     '#lumio-input:focus{border-color:#2563eb}',
@@ -122,8 +127,12 @@
     renderMessage('user', text);
     setLoading(true);
 
-    // Typindikator
-    var typingDiv = renderMessage('bot', '...', 'bot');
+    // Typindikator — animerade studsande prickar
+    var typingDiv = document.createElement('div');
+    typingDiv.className = 'lumio-msg bot';
+    typingDiv.innerHTML = '<div class="lumio-typing"><span></span><span></span><span></span></div>';
+    msgContainer.appendChild(typingDiv);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
 
     try {
       var payload = {
@@ -146,11 +155,12 @@
       var data = await res.json();
       var reply = data.reply || 'Inget svar från servern.';
 
+      typingDiv.innerHTML = '';
       typingDiv.textContent = reply;
-      typingDiv.className = 'lumio-msg bot';
       messages.push({ role: 'bot', content: reply });
       saveHistory(messages);
     } catch (err) {
+      typingDiv.innerHTML = '';
       typingDiv.textContent = 'Något gick fel. Försök igen.';
       typingDiv.className = 'lumio-msg error';
       messages.pop();
