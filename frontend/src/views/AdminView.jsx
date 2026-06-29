@@ -6,6 +6,7 @@ import LogPanel from "../components/LogPanel";
 import AdminPinModal from "../components/AdminPinModal";
 import Sidebar from "../components/Sidebar";
 import CompaniesPanel from "../components/CompaniesPanel";
+import ReportsPanel from "../components/ReportsPanel";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 const MIN_LOG_HEIGHT = 40;
@@ -172,6 +173,10 @@ export default function AdminView() {
 
       {activeView === "företag" && (
         <CompaniesPanel token={token} onSessionExpired={handleSessionExpired} />
+      )}
+
+      {activeView === "rapporter" && (
+        <ReportsPanel token={token} onSessionExpired={handleSessionExpired} />
       )}
     </div>
   );
