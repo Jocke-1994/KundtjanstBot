@@ -1,0 +1,173 @@
+(function () {
+  var scriptTag = document.currentScript;
+  var apiKey = scriptTag ? scriptTag.getAttribute('data-api-key') : '';
+  var backendUrl = scriptTag ? new URL(scriptTag.src).origin : '';
+
+  // ── CSS ──────────────────────────────────────────────────────────────────────
+  var style = document.createElement('style');
+  style.textContent = [
+    '#lumio-bubble{position:fixed;bottom:24px;right:24px;z-index:99999;width:56px;height:56px;border-radius:50%;background:#2563eb;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s}',
+    '#lumio-bubble:hover{transform:scale(1.08)}',
+    '#lumio-bubble svg{width:26px;height:26px;fill:#fff}',
+    '#lumio-window{position:fixed;bottom:96px;right:24px;z-index:99998;width:360px;height:520px;border-radius:16px;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif;transition:opacity .2s,transform .2s}',
+    '#lumio-window.lumio-hidden{opacity:0;pointer-events:none;transform:translateY(12px)}',
+    '#lumio-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#2563eb;color:#fff}',
+    '#lumio-header span{font-weight:600;font-size:15px}',
+    '#lumio-close{background:none;border:none;color:#fff;cursor:pointer;font-size:20px;line-height:1;padding:0}',
+    '#lumio-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}',
+    '.lumio-msg{max-width:82%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.5;word-wrap:break-word}',
+    '.lumio-msg.bot{background:#f0f4ff;color:#1e293b;align-self:flex-start;border-bottom-left-radius:3px}',
+    '.lumio-msg.user{background:#2563eb;color:#fff;align-self:flex-end;border-bottom-right-radius:3px}',
+    '.lumio-msg.error{background:#fee2e2;color:#b91c1c}',
+    '#lumio-footer{padding:12px;border-top:1px solid #e5e7eb;display:flex;gap:8px}',
+    '#lumio-input{flex:1;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;outline:none;resize:none;height:40px;font-family:inherit}',
+    '#lumio-input:focus{border-color:#2563eb}',
+    '#lumio-send{background:#2563eb;color:#fff;border:none;border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
+    '#lumio-send:disabled{background:#93c5fd;cursor:not-allowed}',
+    '@media(max-width:420px){#lumio-window{width:calc(100vw - 16px);right:8px;bottom:88px}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  // ── DOM ──────────────────────────────────────────────────────────────────────
+  var bubble = document.createElement('button');
+  bubble.id = 'lumio-bubble';
+  bubble.setAttribute('aria-label', 'Öppna chatt');
+  bubble.innerHTML = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>';
+
+  var win = document.createElement('div');
+  win.id = 'lumio-window';
+  win.className = 'lumio-hidden';
+  win.innerHTML = [
+    '<div id="lumio-header"><span>Lumio Support</span><button id="lumio-close" aria-label="Stäng">&#x2715;</button></div>',
+    '<div id="lumio-messages"></div>',
+    '<div id="lumio-footer">',
+    '  <textarea id="lumio-input" placeholder="Skriv ett meddelande..." rows="1"></textarea>',
+    '  <button id="lumio-send" aria-label="Skicka">&#x2192;</button>',
+    '</div>'
+  ].join('');
+
+  document.body.appendChild(bubble);
+  document.body.appendChild(win);
+
+  // ── Konversationshistorik (sessionStorage) ────────────────────────────────────
+  var STORAGE_KEY = 'lumio_history_' + apiKey;
+
+  function loadHistory() {
+    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveHistory(msgs) {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(msgs)); } catch (e) {}
+  }
+
+  var messages = loadHistory();
+
+  // ── Rendera meddelanden ───────────────────────────────────────────────────────
+  var msgContainer = win.querySelector('#lumio-messages');
+
+  function renderMessage(role, text, className) {
+    var div = document.createElement('div');
+    div.className = 'lumio-msg ' + (className || role);
+    div.textContent = text;
+    msgContainer.appendChild(div);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+    return div;
+  }
+
+  function renderAll() {
+    msgContainer.innerHTML = '';
+    messages.forEach(function (m) { renderMessage(m.role, m.content); });
+  }
+
+  // Välkomstmeddelande om historiken är tom
+  if (messages.length === 0) {
+    var welcome = { role: 'bot', content: 'Hej! Hur kan jag hjälpa dig idag?' };
+    messages.push(welcome);
+    saveHistory(messages);
+  }
+  renderAll();
+
+  // ── Öppna / stäng ────────────────────────────────────────────────────────────
+  function openChat() {
+    win.classList.remove('lumio-hidden');
+    win.querySelector('#lumio-input').focus();
+  }
+
+  function closeChat() {
+    win.classList.add('lumio-hidden');
+  }
+
+  bubble.addEventListener('click', function () {
+    win.classList.contains('lumio-hidden') ? openChat() : closeChat();
+  });
+
+  win.querySelector('#lumio-close').addEventListener('click', closeChat);
+
+  // ── Skicka meddelande ─────────────────────────────────────────────────────────
+  var input = win.querySelector('#lumio-input');
+  var sendBtn = win.querySelector('#lumio-send');
+
+  function setLoading(loading) {
+    sendBtn.disabled = loading;
+    input.disabled = loading;
+  }
+
+  async function sendMessage() {
+    var text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    messages.push({ role: 'user', content: text });
+    saveHistory(messages);
+    renderMessage('user', text);
+    setLoading(true);
+
+    // Typindikator
+    var typingDiv = renderMessage('bot', '...', 'bot');
+
+    try {
+      var payload = {
+        message: text,
+        messages: messages
+          .filter(function (m) { return m.role !== 'bot' || m.content !== '...'; })
+          .map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', content: m.content }; })
+      };
+
+      var res = await fetch(backendUrl + '/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': apiKey
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var reply = data.reply || 'Inget svar från servern.';
+
+      typingDiv.textContent = reply;
+      typingDiv.className = 'lumio-msg bot';
+      messages.push({ role: 'bot', content: reply });
+      saveHistory(messages);
+    } catch (err) {
+      typingDiv.textContent = 'Något gick fel. Försök igen.';
+      typingDiv.className = 'lumio-msg error';
+      messages.pop();
+      saveHistory(messages);
+    } finally {
+      setLoading(false);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+      input.focus();
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+})();

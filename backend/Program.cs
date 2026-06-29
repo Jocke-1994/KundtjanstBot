@@ -63,6 +63,12 @@ builder.Services.AddCors(options =>
               .SetIsOriginAllowedToAllowWildcardSubdomains()
               .AllowAnyMethod()
               .AllowAnyHeader());
+
+    // Öppen CORS för widget-anrop från externa kundsidor
+    options.AddPolicy("AllowWidget", policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader());
 });
 
 var app = builder.Build();
@@ -75,6 +81,7 @@ using (var db = dbFactory.CreateDbContext())
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
+app.UseStaticFiles();
 app.UseCors("AllowFrontend");
 app.UseMiddleware<ApiKeyMiddleware>();
 app.UseRateLimiter();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ namespace Backend.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [EnableRateLimiting("chat")]
+[EnableCors("AllowWidget")]
 public class ChatController : ControllerBase
 {
     private readonly ClaudeService _claudeService;
