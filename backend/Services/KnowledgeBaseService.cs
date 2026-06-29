@@ -104,6 +104,23 @@ public class KnowledgeBaseService
         }
     }
 
+    public int ImportEntries(List<KbEntry> entries)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        foreach (var e in entries) { e.Id = 0; db.KbEntries.Add(e); }
+        db.SaveChanges();
+        lock (_lock)
+        {
+            foreach (var e in entries)
+            {
+                if (!_cache.ContainsKey(e.CompanyId)) _cache[e.CompanyId] = [];
+                _cache[e.CompanyId].Add(e);
+            }
+        }
+        _logger.LogInformation("KB: {Count} poster importerade för CompanyId={CompanyId}", entries.Count, entries.FirstOrDefault()?.CompanyId);
+        return entries.Count;
+    }
+
     public List<KbEntry> GetAll(int? companyId = null)
     {
         lock (_lock)
