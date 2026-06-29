@@ -1648,6 +1648,45 @@ body {
   line-height: 1.5;
 }
 
+.company-kb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.company-kb-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b7280;
+}
+
+.company-kb-divider {
+  border-top: 1px solid #e5e7eb;
+  margin: 2px 0;
+}
+
+.company-kb-url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.company-kb-url-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.company-kb-url-input:focus { border-color: #2563eb; }
+
 .company-kb-file {
   font-size: 13px;
 }

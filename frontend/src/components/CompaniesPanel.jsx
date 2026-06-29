@@ -17,6 +17,9 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [kbOpenId, setKbOpenId] = useState(null);
   const [importingId, setImportingId] = useState(null);
   const [importResults, setImportResults] = useState({});
+  const [scrapeUrls, setScrapeUrls] = useState({});
+  const [scrapingId, setScrapingId] = useState(null);
+  const [scrapeResults, setScrapeResults] = useState({});
 
   async function fetchCompanies() {
     try {
@@ -146,6 +149,27 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     setImportingId(null);
   }
 
+  async function scrapeUrl(companyId) {
+    const url = scrapeUrls[companyId]?.trim();
+    if (!url) return;
+    setScrapingId(companyId);
+    setScrapeResults((prev) => ({ ...prev, [companyId]: null }));
+    const res = await fetch(`${API_URL}/api/admin/kb/scrape/${companyId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+      body: JSON.stringify({ url }),
+    });
+    if (res.status === 401) { onSessionExpired(); return; }
+    const data = await res.json().catch(() => ({}));
+    setScrapeResults((prev) => ({
+      ...prev,
+      [companyId]: res.ok
+        ? { count: data.imported }
+        : { error: data.error || "Något gick fel." },
+    }));
+    setScrapingId(null);
+  }
+
   function toggleExpand(company) {
     if (expandedId === company.id) {
       setExpandedId(null);
@@ -227,27 +251,63 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                     Ladda ner mall (CSV)
                   </button>
                 </div>
-                <p className="company-kb-hint">
-                  Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga. Ladda sedan upp filen nedan.
-                </p>
-                <input
-                  className="company-kb-file"
-                  type="file"
-                  accept=".csv,text/csv"
-                  disabled={importingId === c.id}
-                  onChange={(e) => importCsv(c.id, e.target.files?.[0])}
-                />
-                {importingId === c.id && (
-                  <p className="company-kb-status company-kb-status--loading">Importerar...</p>
-                )}
-                {importResults[c.id]?.count != null && (
-                  <p className="company-kb-status company-kb-status--ok">
-                    ✓ {importResults[c.id].count} frågor importerade
-                  </p>
-                )}
-                {importResults[c.id]?.error && (
-                  <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
-                )}
+                <div className="company-kb-section">
+                  <p className="company-kb-section-title">Hämta från webbplats</p>
+                  <p className="company-kb-hint">Ange URL till en supportsida eller FAQ — appen läser igenom sidan och skapar frågor och svar automatiskt.</p>
+                  <div className="company-kb-url-row">
+                    <input
+                      className="company-kb-url-input"
+                      type="url"
+                      placeholder="https://foretaget.se/support"
+                      value={scrapeUrls[c.id] ?? ""}
+                      onChange={(e) => setScrapeUrls((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                      onKeyDown={(e) => e.key === "Enter" && scrapeUrl(c.id)}
+                      disabled={scrapingId === c.id}
+                    />
+                    <button
+                      className="company-btn company-btn--save"
+                      onClick={() => scrapeUrl(c.id)}
+                      disabled={scrapingId === c.id || !scrapeUrls[c.id]?.trim()}
+                    >
+                      {scrapingId === c.id ? "Hämtar..." : "Hämta"}
+                    </button>
+                  </div>
+                  {scrapingId === c.id && (
+                    <p className="company-kb-status company-kb-status--loading">Läser sidan och extraherar frågor med AI — kan ta 10–20 sekunder...</p>
+                  )}
+                  {scrapeResults[c.id]?.count != null && (
+                    <p className="company-kb-status company-kb-status--ok">✓ {scrapeResults[c.id].count} frågor extraherade och importerade</p>
+                  )}
+                  {scrapeResults[c.id]?.error && (
+                    <p className="company-kb-status company-kb-status--error">{scrapeResults[c.id].error}</p>
+                  )}
+                </div>
+
+                <div className="company-kb-divider" />
+
+                <div className="company-kb-section">
+                  <p className="company-kb-section-title">Importera CSV</p>
+                  <p className="company-kb-hint">Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga.</p>
+                  <div className="company-kb-url-row">
+                    <button className="company-kb-template" onClick={downloadTemplate}>Ladda ner mall</button>
+                    <input
+                      className="company-kb-file"
+                      type="file"
+                      accept=".csv,text/csv"
+                      disabled={importingId === c.id}
+                      onChange={(e) => importCsv(c.id, e.target.files?.[0])}
+                    />
+                  </div>
+                  {importingId === c.id && (
+                    <p className="company-kb-status company-kb-status--loading">Importerar...</p>
+                  )}
+                  {importResults[c.id]?.count != null && (
+                    <p className="company-kb-status company-kb-status--ok">✓ {importResults[c.id].count} frågor importerade</p>
+                  )}
+                  {importResults[c.id]?.error && (
+                    <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
+                  )}
+                </div>
               </div>
             )}
 

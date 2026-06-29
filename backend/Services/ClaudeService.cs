@@ -57,4 +57,23 @@ public class ClaudeService
         var reply = data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
         return new ClaudeResult(reply, tokensIn, tokensOut, sw.ElapsedMilliseconds);
     }
+
+    public async Task<string> ExtractAsync(string systemPrompt, string userContent)
+    {
+        var body = new
+        {
+            model      = "claude-haiku-4-5-20251001",
+            max_tokens = 4096,
+            system     = systemPrompt,
+            messages   = new[] { new { role = "user", content = userContent } }
+        };
+
+        var response = await _http.PostAsJsonAsync("v1/messages", body);
+        if (!response.IsSuccessStatusCode) return "";
+
+        var data = await response.Content.ReadFromJsonAsync<ClaudeApiResponse>(
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        return data?.Content?.FirstOrDefault()?.Text ?? "";
+    }
 }
