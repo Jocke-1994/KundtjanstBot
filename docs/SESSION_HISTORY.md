@@ -11,6 +11,12 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16 forts. 6)
+- feat: auto-generera KB från webbplats-URL (PR #147, Closes #146)
+  - ClaudeService.ExtractAsync — one-shot JSON-extraktion med Haiku
+  - POST /api/admin/kb/scrape/{companyId} — fetch + HTML-stripping + Claude-extraktion
+  - KB-panelen omstrukturerad: webbplats (primär) + CSV (fallback)
+
 ## 2026-06-29 (session 16 forts. 5)
 - feat: CSV-import av KB per tenant i admin (PR #145, Closes #142)
   - GET /api/admin/kb/template — laddar ner CSV-mall
