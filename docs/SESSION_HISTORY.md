@@ -11,6 +11,12 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-29 (session 16 forts. 4)
+- feat: levande chat-bubbla med pratbubbla (PR #144, Closes #143)
+  - Bubblan glider in nerifrån vid sidladdning
+  - Pratbubbla med typindikator → "Behöver du hjälp?" efter 2.8s
+  - Tonar bort efter 15s, försvinner direkt vid klick
+
 ## 2026-06-29 (session 16 forts. 3)
 - feat: feedback med tumme upp/ner och kommentar (PR #141, Closes #125 + #126)
   - Feedback-modell + EF Core-migration AddFeedbackTable
