@@ -8,6 +8,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState(null);
   const [editPrompts, setEditPrompts] = useState({});
+  const [editLogos, setEditLogos] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
   const [form, setForm] = useState({ name: "", systemPrompt: "" });
@@ -58,7 +59,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     const res = await fetch(`${API_URL}/api/admin/companies/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Admin-Token": token },
-      body: JSON.stringify({ systemPrompt: editPrompts[id] }),
+      body: JSON.stringify({ systemPrompt: editPrompts[id], logoUrl: editLogos[id] ?? "" }),
     });
     if (res.status === 401) { onSessionExpired(); return; }
     if (res.ok) {
@@ -176,6 +177,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     } else {
       setExpandedId(company.id);
       setEditPrompts(prev => ({ ...prev, [company.id]: company.systemPrompt }));
+      setEditLogos(prev => ({ ...prev, [company.id]: company.logoUrl ?? "" }));
     }
   }
 
@@ -313,6 +315,27 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
 
             {expandedId === c.id && (
               <div className="company-prompt-edit">
+                <div className="company-logo-row">
+                  <label className="company-logo-label">Logotyp-URL</label>
+                  <div className="company-logo-input-wrap">
+                    <input
+                      className="company-logo-input"
+                      type="url"
+                      placeholder="https://foretaget.se/logo.png"
+                      value={editLogos[c.id] ?? ""}
+                      onChange={e => setEditLogos(prev => ({ ...prev, [c.id]: e.target.value }))}
+                    />
+                    {editLogos[c.id] && (
+                      <img
+                        className="company-logo-preview"
+                        src={editLogos[c.id]}
+                        alt="Förhandsvisning"
+                        onError={e => { e.target.style.display = "none"; }}
+                        onLoad={e => { e.target.style.display = "block"; }}
+                      />
+                    )}
+                  </div>
+                </div>
                 <textarea
                   className="company-prompt-textarea"
                   value={editPrompts[c.id] ?? ""}

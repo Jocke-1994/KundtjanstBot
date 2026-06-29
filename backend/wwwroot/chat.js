@@ -40,7 +40,9 @@
     '.lumio-fb-submit{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
     '.lumio-fb-cancel{background:#f1f5f9;color:#475569;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
     '@keyframes lumio-slidein{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}',
-    '#lumio-bubble{animation:lumio-slidein .5s cubic-bezier(.34,1.56,.64,1) .3s both}',
+    '#lumio-bubble{animation:lumio-slidein .5s cubic-bezier(.34,1.56,.64,1) .3s both;overflow:hidden}',
+    '#lumio-bubble.lumio-has-logo{background:#fff;padding:0}',
+    '#lumio-bubble.lumio-has-logo img{width:56px;height:56px;object-fit:cover;border-radius:50%}',
     '#lumio-callout{position:fixed;bottom:92px;right:24px;z-index:99997;background:#fff;border-radius:14px;padding:11px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-family:system-ui,sans-serif;font-size:14px;font-weight:500;color:#1e293b;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}',
     '#lumio-callout.lumio-callout--visible{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#lumio-callout::after{content:"";position:absolute;bottom:-6px;right:20px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid #fff}',
@@ -109,6 +111,31 @@
     saveHistory(messages);
   }
   renderAll();
+
+  // ── Hämta företagskonfiguration (namn + logo) ─────────────────────────────────
+  (async function loadConfig() {
+    try {
+      var res = await fetch(backendUrl + '/api/company/config', {
+        headers: { 'X-Api-Key': apiKey }
+      });
+      if (!res.ok) return;
+      var cfg = await res.json();
+
+      if (cfg.logoUrl) {
+        bubble.innerHTML = '';
+        var logo = document.createElement('img');
+        logo.src = cfg.logoUrl;
+        logo.alt = cfg.name || 'Logo';
+        bubble.appendChild(logo);
+        bubble.classList.add('lumio-has-logo');
+      }
+
+      if (cfg.name) {
+        var headerSpan = win.querySelector('#lumio-header span');
+        if (headerSpan) headerSpan.textContent = cfg.name + ' Support';
+      }
+    } catch (e) {}
+  })();
 
   // ── Pratbubbla — animerad hälsning ───────────────────────────────────────────
   var calloutTimer1 = setTimeout(function () {
