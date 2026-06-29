@@ -39,7 +39,12 @@
     '.lumio-fb-actions{display:flex;gap:6px}',
     '.lumio-fb-submit{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
     '.lumio-fb-cancel{background:#f1f5f9;color:#475569;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}',
-    '@media(max-width:420px){#lumio-window{width:calc(100vw - 16px);right:8px;bottom:88px}}'
+    '@keyframes lumio-slidein{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}',
+    '#lumio-bubble{animation:lumio-slidein .5s cubic-bezier(.34,1.56,.64,1) .3s both}',
+    '#lumio-callout{position:fixed;bottom:92px;right:24px;z-index:99997;background:#fff;border-radius:14px;padding:11px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-family:system-ui,sans-serif;font-size:14px;font-weight:500;color:#1e293b;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}',
+    '#lumio-callout.lumio-callout--visible{opacity:1;transform:translateY(0);pointer-events:auto}',
+    '#lumio-callout::after{content:"";position:absolute;bottom:-6px;right:20px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid #fff}',
+    '@media(max-width:420px){#lumio-window{width:calc(100vw - 16px);right:8px;bottom:88px}#lumio-callout{right:8px}}'
   ].join('');
   document.head.appendChild(style);
 
@@ -61,6 +66,9 @@
     '</div>'
   ].join('');
 
+  var callout = document.createElement('div');
+  callout.id = 'lumio-callout';
+  document.body.appendChild(callout);
   document.body.appendChild(bubble);
   document.body.appendChild(win);
 
@@ -102,8 +110,30 @@
   }
   renderAll();
 
+  // ── Pratbubbla — animerad hälsning ───────────────────────────────────────────
+  var calloutTimer1 = setTimeout(function () {
+    callout.innerHTML = '<div class="lumio-typing"><span></span><span></span><span></span></div>';
+    callout.classList.add('lumio-callout--visible');
+  }, 1500);
+
+  var calloutTimer2 = setTimeout(function () {
+    callout.textContent = 'Behöver du hjälp?';
+  }, 2800);
+
+  var calloutTimer3 = setTimeout(function () {
+    dismissCallout();
+  }, 15000);
+
+  function dismissCallout() {
+    clearTimeout(calloutTimer1);
+    clearTimeout(calloutTimer2);
+    clearTimeout(calloutTimer3);
+    callout.classList.remove('lumio-callout--visible');
+  }
+
   // ── Öppna / stäng ────────────────────────────────────────────────────────────
   function openChat() {
+    dismissCallout();
     win.classList.remove('lumio-hidden');
     win.querySelector('#lumio-input').focus();
   }
