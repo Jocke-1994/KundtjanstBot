@@ -4,6 +4,8 @@ import AiPanel from "../components/AiPanel";
 import KnowledgeBase from "../components/KnowledgeBase";
 import LogPanel from "../components/LogPanel";
 import AdminPinModal from "../components/AdminPinModal";
+import Sidebar from "../components/Sidebar";
+import CompaniesPanel from "../components/CompaniesPanel";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 const MIN_LOG_HEIGHT = 40;
@@ -11,6 +13,8 @@ const DEFAULT_LOG_HEIGHT = 210;
 
 export default function AdminView() {
   const [token, setToken] = useState(() => sessionStorage.getItem("admin_token") ?? "");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeView, setActiveView] = useState("chatt");
   const [events, setEvents] = useState([]);
   const [pendingAnswer, setPendingAnswer] = useState(null);
   const [kbRefresh, setKbRefresh] = useState(0);
@@ -126,30 +130,49 @@ export default function AdminView() {
 
   return (
     <div className="app-wrapper" ref={wrapperRef}>
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        activeView={activeView}
+        onNavigate={setActiveView}
+      />
+
       <div className="admin-bar">
+        <button className="hamburger" onClick={() => setSidebarOpen(true)} aria-label="Öppna meny">
+          <span /><span /><span />
+        </button>
         <span className="admin-bar-label">Admin</span>
         <a href="/" className="admin-bar-link">Gå till chattvy</a>
       </div>
-      <div className="app-layout">
-        <div className="panel panel-chat">
-          <Chat
-            onMessageSent={handleMessageSent}
-            onApiResponse={handleApiResponse}
-            pendingAnswer={pendingAnswer}
-            onAnswerConsumed={handleAnswerConsumed}
-          />
-        </div>
-        <div className="panel panel-ai">
-          <AiPanel events={events} />
-        </div>
-        <div className="panel panel-kb">
-          <KnowledgeBase refreshTrigger={kbRefresh} />
-        </div>
-      </div>
-      <div className="log-resize-handle" onMouseDown={startDrag} onTouchStart={startDrag} />
-      <div style={{ height: logHeight, flexShrink: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        <LogPanel refreshTrigger={logRefresh} token={token} onSessionExpired={handleSessionExpired} />
-      </div>
+
+      {activeView === "chatt" && (
+        <>
+          <div className="app-layout">
+            <div className="panel panel-chat">
+              <Chat
+                onMessageSent={handleMessageSent}
+                onApiResponse={handleApiResponse}
+                pendingAnswer={pendingAnswer}
+                onAnswerConsumed={handleAnswerConsumed}
+              />
+            </div>
+            <div className="panel panel-ai">
+              <AiPanel events={events} />
+            </div>
+            <div className="panel panel-kb">
+              <KnowledgeBase refreshTrigger={kbRefresh} />
+            </div>
+          </div>
+          <div className="log-resize-handle" onMouseDown={startDrag} onTouchStart={startDrag} />
+          <div style={{ height: logHeight, flexShrink: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+            <LogPanel refreshTrigger={logRefresh} token={token} onSessionExpired={handleSessionExpired} />
+          </div>
+        </>
+      )}
+
+      {activeView === "företag" && (
+        <CompaniesPanel token={token} onSessionExpired={handleSessionExpired} />
+      )}
     </div>
   );
 }
