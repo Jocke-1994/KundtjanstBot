@@ -12,6 +12,9 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-06-30 (session 17)
+- feat: feedback-statistik i rapport-vy per tenant (PR #158, Closes #125)
+  - Nöjdhet-kort med procent + thumbs-räkning i TenantView
+  - Negativa kommentarer visas i röd sektion med datum (max 20)
 - feat: KB-antal och logo-thumbnail på företagskort (PR #157, Closes #153)
   - GET /api/admin/companies returnerar KbCount per företag
   - Logo-thumbnail (24px cirkel) bredvid företagsnamnet om logoUrl finns
