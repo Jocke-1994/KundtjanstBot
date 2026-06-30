@@ -9,6 +9,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [expandedId, setExpandedId] = useState(null);
   const [editPrompts, setEditPrompts] = useState({});
   const [editLogos, setEditLogos] = useState({});
+  const [editNames, setEditNames] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
   const [form, setForm] = useState({ name: "", systemPrompt: "" });
@@ -59,7 +60,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     const res = await fetch(`${API_URL}/api/admin/companies/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Admin-Token": token },
-      body: JSON.stringify({ systemPrompt: editPrompts[id], logoUrl: editLogos[id] ?? "" }),
+      body: JSON.stringify({ name: editNames[id], systemPrompt: editPrompts[id], logoUrl: editLogos[id] ?? "" }),
     });
     if (res.status === 401) { onSessionExpired(); return; }
     if (res.ok) {
@@ -176,6 +177,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
       setExpandedId(null);
     } else {
       setExpandedId(company.id);
+      setEditNames(prev => ({ ...prev, [company.id]: company.name }));
       setEditPrompts(prev => ({ ...prev, [company.id]: company.systemPrompt }));
       setEditLogos(prev => ({ ...prev, [company.id]: company.logoUrl ?? "" }));
     }
@@ -315,6 +317,16 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
 
             {expandedId === c.id && (
               <div className="company-prompt-edit">
+                <div className="company-logo-row">
+                  <label className="company-logo-label">Företagsnamn</label>
+                  <input
+                    className="company-logo-input"
+                    type="text"
+                    placeholder="Företagsnamn"
+                    value={editNames[c.id] ?? ""}
+                    onChange={e => setEditNames(prev => ({ ...prev, [c.id]: e.target.value }))}
+                  />
+                </div>
                 <div className="company-logo-row">
                   <label className="company-logo-label">Logotyp-URL</label>
                   <div className="company-logo-input-wrap">
