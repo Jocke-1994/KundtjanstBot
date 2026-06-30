@@ -1520,6 +1520,38 @@ body {
   border-bottom: none;
 }
 
+.reports-feedback-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reports-feedback-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem;
+  background: #fff8f8;
+  border-left: 3px solid #c62828;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.reports-feedback-comment {
+  color: #333;
+  flex: 1;
+}
+
+.reports-feedback-date {
+  color: #9ca3af;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
 .reports-question-text {
   color: #333;
   line-height: 1.4;
