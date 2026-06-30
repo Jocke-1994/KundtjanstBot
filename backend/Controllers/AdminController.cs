@@ -53,7 +53,10 @@ public class AdminController : ControllerBase
         using var db = _dbFactory.CreateDbContext();
         var companies = await db.Companies
             .OrderBy(c => c.Id)
-            .Select(c => new { c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl })
+            .Select(c => new {
+                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl,
+                KbCount = db.KbEntries.Count(k => k.CompanyId == c.Id)
+            })
             .ToListAsync();
 
         return Ok(companies);
