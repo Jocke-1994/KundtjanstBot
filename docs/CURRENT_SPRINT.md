@@ -27,7 +27,8 @@
 - [x] feat: företagslogotyp i chat-bubblan (issue #148, PR #149) ⚠️ Railway-deploy ej verifierat — kontrollera vid /start
 
 ### Nästa sprint (förslag)
-- [ ] Verifiera PR #149 / logotyp-funktionen på Railway
+- [x] Verifiera PR #149 / logotyp-funktionen på Railway — fixat 2026-06-30 (RENAME COLUMN i psql)
+- [x] Redigera företagsnamn i admin (PR #154, Closes #150)
 - [ ] Statistik/feedback-vy i admin (visa 👍/👎 per tenant)
 - [ ] Rensa gamla KB-poster per tenant (DELETE endpoint)
 - [ ] Onboarding-flöde för ny tenant (wizard i admin)

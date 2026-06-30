@@ -19,6 +19,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [kbOpenId, setKbOpenId] = useState(null);
   const [importingId, setImportingId] = useState(null);
   const [importResults, setImportResults] = useState({});
+  const [scrapeOpenId, setScrapeOpenId] = useState(null);
   const [scrapeUrls, setScrapeUrls] = useState({});
   const [scrapingId, setScrapingId] = useState(null);
   const [scrapeResults, setScrapeResults] = useState({});
@@ -234,6 +235,12 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                 >
                   Importera KB
                 </button>
+                <button
+                  className={`company-btn company-btn--scrape ${scrapeOpenId === c.id ? "company-btn--edit-active" : ""}`}
+                  onClick={() => setScrapeOpenId(scrapeOpenId === c.id ? null : c.id)}
+                >
+                  Scrapa hemsida
+                </button>
                 {c.id !== 1 && (
                   <button
                     className="company-btn company-btn--delete"
@@ -250,13 +257,42 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
             {kbOpenId === c.id && (
               <div className="company-kb-import">
                 <div className="company-kb-header">
-                  <span className="company-kb-title">Importera kunskapsbas</span>
+                  <span className="company-kb-title">Importera kunskapsbas (CSV)</span>
                   <button className="company-kb-template" onClick={downloadTemplate}>
                     Ladda ner mall (CSV)
                   </button>
                 </div>
                 <div className="company-kb-section">
-                  <p className="company-kb-section-title">Hämta från webbplats</p>
+                  <p className="company-kb-hint">Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga.</p>
+                  <div className="company-kb-url-row">
+                    <button className="company-kb-template" onClick={downloadTemplate}>Ladda ner mall</button>
+                    <input
+                      className="company-kb-file"
+                      type="file"
+                      accept=".csv,text/csv"
+                      disabled={importingId === c.id}
+                      onChange={(e) => importCsv(c.id, e.target.files?.[0])}
+                    />
+                  </div>
+                  {importingId === c.id && (
+                    <p className="company-kb-status company-kb-status--loading">Importerar...</p>
+                  )}
+                  {importResults[c.id]?.count != null && (
+                    <p className="company-kb-status company-kb-status--ok">✓ {importResults[c.id].count} frågor importerade</p>
+                  )}
+                  {importResults[c.id]?.error && (
+                    <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {scrapeOpenId === c.id && (
+              <div className="company-kb-import">
+                <div className="company-kb-header">
+                  <span className="company-kb-title">Scrapa hemsida</span>
+                </div>
+                <div className="company-kb-section">
                   <p className="company-kb-hint">Ange URL till en supportsida eller FAQ — appen läser igenom sidan och skapar frågor och svar automatiskt.</p>
                   <div className="company-kb-url-row">
                     <input
@@ -284,32 +320,6 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                   )}
                   {scrapeResults[c.id]?.error && (
                     <p className="company-kb-status company-kb-status--error">{scrapeResults[c.id].error}</p>
-                  )}
-                </div>
-
-                <div className="company-kb-divider" />
-
-                <div className="company-kb-section">
-                  <p className="company-kb-section-title">Importera CSV</p>
-                  <p className="company-kb-hint">Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga.</p>
-                  <div className="company-kb-url-row">
-                    <button className="company-kb-template" onClick={downloadTemplate}>Ladda ner mall</button>
-                    <input
-                      className="company-kb-file"
-                      type="file"
-                      accept=".csv,text/csv"
-                      disabled={importingId === c.id}
-                      onChange={(e) => importCsv(c.id, e.target.files?.[0])}
-                    />
-                  </div>
-                  {importingId === c.id && (
-                    <p className="company-kb-status company-kb-status--loading">Importerar...</p>
-                  )}
-                  {importResults[c.id]?.count != null && (
-                    <p className="company-kb-status company-kb-status--ok">✓ {importResults[c.id].count} frågor importerade</p>
-                  )}
-                  {importResults[c.id]?.error && (
-                    <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
                   )}
                 </div>
               </div>

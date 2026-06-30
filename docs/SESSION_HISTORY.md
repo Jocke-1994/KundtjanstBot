@@ -11,6 +11,17 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-06-30 (session 17)
+- feat: redigera företagsnamn i admin-dashboard (PR #154, Closes #150)
+  - UpdateCompanyRequest utökat med Name-fältet
+  - UpdateCompany sätter company.Name om icke-tom sträng skickas
+  - editNames-state i CompaniesPanel, namnfält högst upp i Systemprompt-expandern
+- fix: LogoUrl-kolumnen saknades i Railway-databasen (PR #149 var mergad men migrationen körde aldrig)
+  - Rotorsak: manuellt skapad migration registrerades i __EFMigrationsHistory utan att ALTER TABLE exekverades
+  - Dessutom skrevs kolumnnamnet fel (LogoURL istället för LogoUrl) vid manuell ALTER TABLE
+  - Åtgärd: RENAME COLUMN "LogoURL" TO "LogoUrl" direkt via psql på Railway
+  - Verifierat: admin-dashboard och chat-widget fungerar korrekt på Railway
+
 ## 2026-06-29 (session 16 forts. 7)
 - feat: företagslogotyp i chat-bubblan (PR #149, Closes #148)
   - LogoUrl (nullable) på Company-modellen + manuell EF Core-migration AddCompanyLogoUrl
@@ -18,7 +29,6 @@
   - chat.js hämtar config vid laddning — ersätter SVG med cirkelcroppat logo-foto (vit bubbla), uppdaterar header-namn dynamiskt
   - AdminController: PATCH utökat med logoUrl, GET companies returnerar nu logoUrl
   - Logo-URL-fält med inline cirkelförhandsvisning i systemprompt-expandern
-  - OBS: Railway-deploy ej verifierat — admin visade "Kunde inte hämta företag" direkt efter merge, troligen deployment-gap. Verifiera vid /start.
 
 ## 2026-06-29 (session 16 forts. 6)
 - feat: auto-generera KB från webbplats-URL (PR #147, Closes #146)
