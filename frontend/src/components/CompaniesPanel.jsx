@@ -116,16 +116,20 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     });
   }
 
-  async function downloadTemplate() {
-    const res = await fetch(`${API_URL}/api/admin/kb/template`, {
+  async function downloadTemplate(companyId) {
+    const query = companyId ? `?companyId=${companyId}` : "";
+    const res = await fetch(`${API_URL}/api/admin/kb/template${query}`, {
       headers: { "X-Admin-Token": token },
     });
     if (!res.ok) return;
     const blob = await res.blob();
+    const disposition = res.headers.get("Content-Disposition") ?? "";
+    const match = disposition.match(/filename="?([^";\s]+)"?/);
+    const filename = match?.[1] ?? "kb-mall.csv";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "kb-mall.csv";
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -258,14 +262,14 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
               <div className="company-kb-import">
                 <div className="company-kb-header">
                   <span className="company-kb-title">Importera kunskapsbas (CSV)</span>
-                  <button className="company-kb-template" onClick={downloadTemplate}>
+                  <button className="company-kb-template" onClick={() => downloadTemplate(c.id)}>
                     Ladda ner mall (CSV)
                   </button>
                 </div>
                 <div className="company-kb-section">
                   <p className="company-kb-hint">Fyll i mallen med Kategori, Fråga och Svar — en rad per fråga.</p>
                   <div className="company-kb-url-row">
-                    <button className="company-kb-template" onClick={downloadTemplate}>Ladda ner mall</button>
+                    <button className="company-kb-template" onClick={() => downloadTemplate(c.id)}>Ladda ner mall</button>
                     <input
                       className="company-kb-file"
                       type="file"
