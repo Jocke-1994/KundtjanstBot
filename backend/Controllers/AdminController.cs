@@ -140,19 +140,36 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("kb/template")]
-    public IActionResult GetKbTemplate([FromHeader(Name = "X-Admin-Token")] string? token)
+    public async Task<IActionResult> GetKbTemplate(
+        [FromHeader(Name = "X-Admin-Token")] string? token,
+        [FromQuery] int? companyId)
     {
         if (!_tokenService.IsValid(token))
             return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
 
+        string companyName = "Företaget";
+        if (companyId.HasValue)
+        {
+            using var db = _dbFactory.CreateDbContext();
+            var company = await db.Companies.FindAsync(companyId.Value);
+            if (company != null) companyName = company.Name;
+        }
+
+        var safeName = string.Concat(companyName.Where(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')).ToLower();
+        if (string.IsNullOrEmpty(safeName)) safeName = "foretaget";
+
         var csv =
+            $"# KB-mall för {companyName} — fyll i egna frågor och svar, en rad per post\r\n" +
             "Kategori,Fråga,Svar\r\n" +
-            "Faktura,Hur betalar jag min faktura?,Betalning sker via autogiro eller e-faktura på Mina sidor.\r\n" +
-            "Support,Hur kontaktar jag kundtjänst?,Ring 010-12345 eller chatta på vår hemsida vardagar 9-18.\r\n" +
-            "Leverans,Hur lång är leveranstiden?,Leverans sker inom 2-5 arbetsdagar.\r\n";
+            $"Kontakt,Hur kontaktar jag {companyName}?,\"Ring oss på 010-123 45 67 eller skicka e-post till info@{safeName}.se. Vi svarar vardagar 09–18.\"\r\n" +
+            $"Öppettider,Vilka är era öppettider?,\"Vi har öppet måndag–fredag 09–18 och lördag 10–15. Söndag stängt.\"\r\n" +
+            $"Betalning,Vilka betalningssätt accepterar ni?,\"Vi tar emot kort (Visa/Mastercard), Swish och faktura via e-post.\"\r\n" +
+            $"Leverans,Hur lång är leveranstiden?,\"Normalt 2–5 arbetsdagar inom Sverige. Expressleverans finns mot tillägg.\"\r\n" +
+            $"Retur,Hur returnerar jag en vara?,\"Du har 30 dagars returrätt. Kontakta oss så skickar vi en retursedel.\"\r\n" +
+            $"Konto,Hur skapar jag ett konto?,\"Gå till vår webbplats och klicka på Registrera. Det tar mindre än en minut.\"\r\n";
 
         var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(csv)).ToArray();
-        return File(bytes, "text/csv;charset=utf-8", "kb-mall.csv");
+        return File(bytes, "text/csv;charset=utf-8", $"kb-mall-{safeName}.csv");
     }
 
     [HttpPost("kb/import/{companyId:int}")]
@@ -180,7 +197,8 @@ public class AdminController : ControllerBase
         while ((line = await reader.ReadLineAsync()) != null)
         {
             lineNum++;
-            if (lineNum == 1 || string.IsNullOrWhiteSpace(line)) continue;
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            if (line.StartsWith('#') || line.StartsWith("Kategori", StringComparison.OrdinalIgnoreCase)) continue;
 
             var fields = ParseCsvLine(line);
             if (fields.Count < 3) continue;
