@@ -98,8 +98,10 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
   if (loading) return <div className="reports-loading">Laddar...</div>;
   if (!data)   return null;
 
-  const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions } = data;
+  const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions, feedback: fb } = data;
   const kbPct = total > 0 ? Math.round((sb.kb / total) * 100) : 0;
+  const fbTotal = fb ? fb.positive + fb.negative : 0;
+  const fbPosPct = fbTotal > 0 ? Math.round((fb.positive / fbTotal) * 100) : null;
 
   return (
     <div className="reports-content">
@@ -111,6 +113,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
         <StatCard label="KB-träff" value={`${kbPct}%`} sub={`${sb.kb} av ${total}`} />
         <StatCard label="Snitt svarstid" value={avgLatencyMs > 0 ? `${avgLatencyMs} ms` : "—"} />
         <StatCard label="Snitt tokens/svar" value={avgTokensOut > 0 ? avgTokensOut : "—"} />
+        {fb && <StatCard label="Nöjdhet" value={fbPosPct !== null ? `${fbPosPct}%` : "—"} sub={fbTotal > 0 ? `${fb.positive} 👍 · ${fb.negative} 👎` : "Ingen feedback"} />}
       </div>
 
       <div className="reports-section">
@@ -152,6 +155,20 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
             )}
         </div>
       </div>
+
+      {fb && fb.negativeComments.length > 0 && (
+        <div className="reports-section">
+          <h3 className="reports-section-title">Negativ feedback med kommentarer</h3>
+          <ul className="reports-feedback-list">
+            {fb.negativeComments.map((c, i) => (
+              <li key={i} className="reports-feedback-item">
+                <span className="reports-feedback-comment">{c.comment}</span>
+                <span className="reports-feedback-date">{new Date(c.createdAt).toLocaleDateString("sv-SE")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,6 +12,17 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-06-30 (session 17)
+- feat: KB-antal och logo-thumbnail på företagskort (PR #157, Closes #153)
+  - GET /api/admin/companies returnerar KbCount per företag
+  - Logo-thumbnail (24px cirkel) bredvid företagsnamnet om logoUrl finns
+  - KB-antal visas som badge direkt på kortet
+- feat: förbättrad CSV-mall med företagsnamn och exempelrader (PR #156, Closes #152)
+  - GET /api/admin/kb/template tar companyId som query-param
+  - Filnamnet inkluderar företagsnamnet, kommentarrad överst, 6 exempelrader
+  - CSV-parsern hoppar över rader som börjar med # eller Kategori
+- feat: scrapa hemsida-knapp på befintliga företagskort (PR #155, Closes #151)
+  - Dedikerad "Scrapa hemsida"-knapp direkt på varje kort
+  - KB-panelen renodlad till CSV-only
 - feat: redigera företagsnamn i admin-dashboard (PR #154, Closes #150)
   - UpdateCompanyRequest utökat med Name-fältet
   - UpdateCompany sätter company.Name om icke-tom sträng skickas

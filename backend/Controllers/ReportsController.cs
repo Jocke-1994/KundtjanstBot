@@ -94,6 +94,19 @@ public class ReportsController : ControllerBase
             .Select(g => new { Question = g.First().Question, Count = g.Count() })
             .ToList();
 
+        var feedbacks = await db.Feedbacks
+            .Where(f => f.CompanyId == companyId)
+            .OrderByDescending(f => f.CreatedAt)
+            .ToListAsync();
+
+        var fbPositive = feedbacks.Count(f => f.IsPositive);
+        var fbNegative = feedbacks.Count(f => !f.IsPositive);
+        var negativeComments = feedbacks
+            .Where(f => !f.IsPositive && !string.IsNullOrWhiteSpace(f.Comment))
+            .Take(20)
+            .Select(f => new { f.Comment, f.CreatedAt })
+            .ToList();
+
         return Ok(new
         {
             CompanyName      = company.Name,
@@ -103,7 +116,8 @@ public class ReportsController : ControllerBase
             AvgTokensIn      = tokensIn.Count  > 0 ? (long)tokensIn.Average()  : 0,
             AvgTokensOut     = tokensOut.Count > 0 ? (long)tokensOut.Average() : 0,
             DailyVolume      = daily,
-            TopQuestions     = topQuestions
+            TopQuestions     = topQuestions,
+            Feedback         = new { Positive = fbPositive, Negative = fbNegative, NegativeComments = negativeComments }
         });
     }
 }
