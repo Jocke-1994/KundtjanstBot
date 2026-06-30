@@ -207,7 +207,20 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
           <div key={c.id} className={`company-card ${!c.isActive ? "company-card--inactive" : ""}`}>
             <div className="company-row">
               <div className="company-info">
-                <span className="company-name">{c.name}</span>
+                <div className="company-name-row">
+                  {c.logoUrl && (
+                    <img
+                      className="company-logo-thumb"
+                      src={c.logoUrl}
+                      alt=""
+                      onError={e => { e.target.style.display = "none"; }}
+                    />
+                  )}
+                  <span className="company-name">{c.name}</span>
+                  <span className="company-kb-count">
+                    {c.kbCount > 0 ? `${c.kbCount} KB-poster` : "Ingen KB"}
+                  </span>
+                </div>
                 <button
                   className={`company-key ${copied === c.id ? "company-key--copied" : ""}`}
                   onClick={() => copyKey(c.apiKey, c.id)}

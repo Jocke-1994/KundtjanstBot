@@ -1064,6 +1064,28 @@ body {
   min-width: 0;
 }
 
+.company-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.company-logo-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.company-kb-count {
+  font-size: 0.75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
 .company-name {
   font-size: 0.95rem;
   font-weight: 600;
