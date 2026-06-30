@@ -126,6 +126,9 @@ public class AdminController : ControllerBase
         if (request.IsActive.HasValue)
             company.IsActive = request.IsActive.Value;
 
+        if (!string.IsNullOrWhiteSpace(request.Name))
+            company.Name = request.Name.Trim();
+
         if (request.SystemPrompt is not null)
             company.SystemPrompt = request.SystemPrompt;
 
@@ -317,6 +320,6 @@ public class AdminController : ControllerBase
 }
 
 public record CreateCompanyRequest(string Name, string SystemPrompt);
-public record UpdateCompanyRequest(bool? IsActive, string? SystemPrompt, string? LogoUrl);
+public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl);
 public record ScrapeRequest(string Url);
 public record ScrapedEntry(string? Category, string? Question, string? Answer);
