@@ -32,7 +32,7 @@
 - [x] Scrapa hemsida-knapp på befintliga företagskort (PR #155, Closes #151)
 - [x] Förbättrad CSV-mall med företagsnamn och exempelrader (PR #156, Closes #152)
 - [x] KB-antal och logo-thumbnail på företagskort (PR #157, Closes #153)
-- [ ] Statistik/feedback-vy i admin (visa 👍/👎 per tenant)
+- [x] Statistik/feedback-vy i admin (PR #158, Closes #125)
 - [ ] Rensa gamla KB-poster per tenant (DELETE endpoint)
 - [ ] Onboarding-flöde för ny tenant (wizard i admin)
 

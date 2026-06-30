@@ -175,6 +175,22 @@ public class AdminController : ControllerBase
         return File(bytes, "text/csv;charset=utf-8", $"kb-mall-{safeName}.csv");
     }
 
+    [HttpDelete("kb/{companyId:int}")]
+    public async Task<IActionResult> ClearKb(
+        int companyId,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        using var db = _dbFactory.CreateDbContext();
+        if (!await db.Companies.AnyAsync(c => c.Id == companyId))
+            return NotFound(new { error = "Företag hittades inte." });
+
+        var deleted = _kb.ClearEntries(companyId);
+        return Ok(new { deleted });
+    }
+
     [HttpPost("kb/import/{companyId:int}")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> ImportKb(

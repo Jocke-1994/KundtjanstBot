@@ -62,6 +62,17 @@ public class KnowledgeBaseService
         }
     }
 
+    public int ClearEntries(int companyId)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entries = db.KbEntries.Where(e => e.CompanyId == companyId).ToList();
+        db.KbEntries.RemoveRange(entries);
+        db.SaveChanges();
+        lock (_lock) { _cache.Remove(companyId); }
+        _logger.LogInformation("KB: {Count} poster rensade för CompanyId={CompanyId}", entries.Count, companyId);
+        return entries.Count;
+    }
+
     public void AddEntry(string question, string answer, int companyId)
     {
         var entry = new KbEntry { CompanyId = companyId, Question = question, Answer = answer, Category = "AI-genererat", Level = "AI" };

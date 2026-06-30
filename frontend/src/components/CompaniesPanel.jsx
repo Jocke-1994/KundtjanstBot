@@ -19,6 +19,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [kbOpenId, setKbOpenId] = useState(null);
   const [importingId, setImportingId] = useState(null);
   const [importResults, setImportResults] = useState({});
+  const [clearingKbId, setClearingKbId] = useState(null);
   const [scrapeOpenId, setScrapeOpenId] = useState(null);
   const [scrapeUrls, setScrapeUrls] = useState({});
   const [scrapingId, setScrapingId] = useState(null);
@@ -154,6 +155,22 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
         : { error: data.error || "Något gick fel." },
     }));
     setImportingId(null);
+  }
+
+  async function clearKb(companyId, companyName) {
+    if (!window.confirm(`Rensa all KB för "${companyName}"? Detta kan inte ångras.`)) return;
+    setClearingKbId(companyId);
+    const res = await fetch(`${API_URL}/api/admin/kb/${companyId}`, {
+      method: "DELETE",
+      headers: { "X-Admin-Token": token },
+    });
+    if (res.status === 401) { onSessionExpired(); return; }
+    if (res.ok) {
+      const data = await res.json();
+      setCompanies(prev => prev.map(c => c.id === companyId ? { ...c, kbCount: 0 } : c));
+      setImportResults(prev => ({ ...prev, [companyId]: { count: 0, cleared: data.deleted } }));
+    }
+    setClearingKbId(null);
   }
 
   async function scrapeUrl(companyId) {
@@ -300,7 +317,21 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                   {importResults[c.id]?.error && (
                     <p className="company-kb-status company-kb-status--error">{importResults[c.id].error}</p>
                   )}
+                  {importResults[c.id]?.cleared != null && (
+                    <p className="company-kb-status company-kb-status--ok">✓ {importResults[c.id].cleared} poster rensade</p>
+                  )}
                 </div>
+                {c.kbCount > 0 && (
+                  <div className="company-kb-clear-row">
+                    <button
+                      className="company-btn company-btn--delete"
+                      onClick={() => clearKb(c.id, c.name)}
+                      disabled={clearingKbId === c.id}
+                    >
+                      {clearingKbId === c.id ? "Rensar..." : `Rensa KB (${c.kbCount} poster)`}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
