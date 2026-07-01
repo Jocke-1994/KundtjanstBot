@@ -12,6 +12,14 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-07-01 (session 18)
+- fix: hasha admin-PIN istället för klartext i konfiguration (issue #172, Closes #172)
+  - Services/PinHasher.cs (ny) — PBKDF2-SHA256, saltad, 210 000 iterationer
+  - AdminController.Verify verifierar mot ADMIN_PIN_HASH istället för klartext-PIN
+  - AdminTokenService signerar tokens med ny separat ADMIN_TOKEN_SECRET (kunde tidigare inte
+    återanvända PIN:et som HMAC-nyckel eftersom hashen är saltad/enkelriktad)
+  - backend/scripts/hash-admin-pin.ps1 — genererar hash lokalt, PIN:et lämnar aldrig datorn
+  - MANUELLT STEG KVAR: kör scriptet och sätt ADMIN_PIN_HASH + ADMIN_TOKEN_SECRET i Railway,
+    ta bort gamla ADMIN_PIN
 - fix: radbrytningsdrift i model-snapshot kraschade produktions-backend (PR #169 + #170, Closes #168)
   - PR #167 genererade en migration lokalt på Windows, vilket fick model-snapshoten att spara
     Lumio-systemprompten med \r\n medan git/Railway (Linux) faktiskt har \n — EF:s

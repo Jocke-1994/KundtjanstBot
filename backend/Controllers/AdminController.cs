@@ -37,8 +37,7 @@ public class AdminController : ControllerBase
     [HttpPost("verify")]
     public IActionResult Verify([FromBody] VerifyRequest request)
     {
-        var pin = _config["ADMIN_PIN"];
-        if (string.IsNullOrEmpty(pin) || request.Pin != pin)
+        if (!PinHasher.Verify(request.Pin, _config["ADMIN_PIN_HASH"]))
             return Unauthorized(new { error = "Fel PIN-kod." });
 
         return Ok(new { token = _tokenService.Issue() });

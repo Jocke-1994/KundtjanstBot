@@ -45,7 +45,7 @@ public class AdminTokenService
 
     private string ComputeHmac(string data)
     {
-        var key   = Encoding.UTF8.GetBytes(_config["ADMIN_PIN"] ?? "");
+        var key   = Encoding.UTF8.GetBytes(_config["ADMIN_TOKEN_SECRET"] ?? "");
         var bytes = Encoding.UTF8.GetBytes(data);
         return Convert.ToHexString(HMACSHA256.HashData(key, bytes)).ToLower();
     }
