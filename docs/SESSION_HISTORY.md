@@ -12,14 +12,21 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-07-01 (session 18)
+- fix: dölj admin-PIN som prickar vid inmatning (PR #176, Closes #175)
+  - AdminPinModal.jsx: siffer-rutorna bytte type="text" → type="password"
+  - Upptäckt av användaren efter att backend-hashningen (#172) var på plats
+- fix: förhindra trunkerad hash vid kopiering till Railway (PR #174)
+  - hash-admin-pin.ps1 kopierar nu båda raderna direkt till urklipp (Set-Clipboard) istället
+    för att förlita sig på manuell markering i en radbruten terminalrad
+  - Rotorsak till "Fel PIN-kod" efter första försöket med #172
 - fix: hasha admin-PIN istället för klartext i konfiguration (issue #172, Closes #172)
   - Services/PinHasher.cs (ny) — PBKDF2-SHA256, saltad, 210 000 iterationer
   - AdminController.Verify verifierar mot ADMIN_PIN_HASH istället för klartext-PIN
   - AdminTokenService signerar tokens med ny separat ADMIN_TOKEN_SECRET (kunde tidigare inte
     återanvända PIN:et som HMAC-nyckel eftersom hashen är saltad/enkelriktad)
   - backend/scripts/hash-admin-pin.ps1 — genererar hash lokalt, PIN:et lämnar aldrig datorn
-  - MANUELLT STEG KVAR: kör scriptet och sätt ADMIN_PIN_HASH + ADMIN_TOKEN_SECRET i Railway,
-    ta bort gamla ADMIN_PIN
+  - Klart: ADMIN_PIN_HASH + ADMIN_TOKEN_SECRET satta i Railway via raw editor, gamla ADMIN_PIN
+    borttagen, inloggning verifierad av användaren i produktion
 - fix: radbrytningsdrift i model-snapshot kraschade produktions-backend (PR #169 + #170, Closes #168)
   - PR #167 genererade en migration lokalt på Windows, vilket fick model-snapshoten att spara
     Lumio-systemprompten med \r\n medan git/Railway (Linux) faktiskt har \n — EF:s
