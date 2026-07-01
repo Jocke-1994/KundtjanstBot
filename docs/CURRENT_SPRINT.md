@@ -39,7 +39,7 @@
 Mål: gör det möjligt att sälja till kunder oavsett om de har en utvecklare eller inte.
 Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embedden (chat.js, finns sen tidigare) blir en uppgradering för kunder med utvecklare, med installationsguider (#164) som sänker tröskeln ytterligare.
 
-- [ ] Hemsida- och prisplan-fält på Company-modellen (issue #160)
+- [x] Hemsida- och prisplan-fält på Company-modellen (issue #160)
 - [ ] Hostad chattsida per tenant, `/chat/:companyId` (issue #161)
 - [ ] Onboarding-wizard i admin — modal (issue #162)
 - [ ] Wizard visar chattlänk + embedkod efter skapande (issue #163)

@@ -11,6 +11,13 @@
 - Lade till rate limiting (15 req/2 min), CORS, health check i Program.cs
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
+## 2026-07-01 (session 18)
+- feat: hemsida- och prisplan-fält på Company-modellen (issue #160, Closes #160)
+  - Website och PricingPlan (nullable) tillagda på Company
+  - AdminController: CreateCompany, UpdateCompany, GetCompanies läser/skriver fälten
+  - EF Core-migration AddCompanyWebsiteAndPricingPlan
+  - Planerade Fas 6 — onboarding och hostad chattsida (issues #160-#164): hostad chattsida blir universallösning för kunder utan utvecklare, script-embed + installationsguider för kunder med utvecklare
+
 ## 2026-06-30 (session 17)
 - feat: rensa KB-poster per tenant i admin-dashboard (PR #159, Closes #159)
   - KnowledgeBaseService.ClearEntries() tar bort alla poster + rensar cache
