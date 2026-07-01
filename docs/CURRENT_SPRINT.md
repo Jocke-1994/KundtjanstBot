@@ -34,7 +34,16 @@
 - [x] KB-antal och logo-thumbnail på företagskort (PR #157, Closes #153)
 - [x] Statistik/feedback-vy i admin (PR #158, Closes #125)
 - [x] Rensa gamla KB-poster per tenant (DELETE endpoint) (PR #159, Closes #159)
-- [ ] Onboarding-flöde för ny tenant (wizard i admin)
+
+### Fas 6 — Onboarding och hostad chattsida
+Mål: gör det möjligt att sälja till kunder oavsett om de har en utvecklare eller inte.
+Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embedden (chat.js, finns sen tidigare) blir en uppgradering för kunder med utvecklare, med installationsguider (#164) som sänker tröskeln ytterligare.
+
+- [ ] Hemsida- och prisplan-fält på Company-modellen (issue #160)
+- [ ] Hostad chattsida per tenant, `/chat/:companyId` (issue #161)
+- [ ] Onboarding-wizard i admin — modal (issue #162)
+- [ ] Wizard visar chattlänk + embedkod efter skapande (issue #163)
+- [ ] Installationsguide per plattform: WordPress, Wix, Squarespace (issue #164)
 
 ### Beroenden
 ```
@@ -45,6 +54,10 @@
         #125 → #126
              ↓
    #127 → #128 → #129
+
+#160 → #162 → #163
+#161 ───────↗    ↓
+                #164
 ```
 
 ---
