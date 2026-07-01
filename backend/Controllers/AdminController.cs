@@ -54,7 +54,7 @@ public class AdminController : ControllerBase
         var companies = await db.Companies
             .OrderBy(c => c.Id)
             .Select(c => new {
-                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl,
+                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl, c.Website, c.PricingPlan,
                 KbCount = db.KbEntries.Count(k => k.CompanyId == c.Id)
             })
             .ToListAsync();
@@ -81,14 +81,16 @@ public class AdminController : ControllerBase
             ApiKey = apiKey,
             SystemPrompt = request.SystemPrompt ?? "",
             IsActive = true,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            Website = string.IsNullOrWhiteSpace(request.Website) ? null : request.Website.Trim(),
+            PricingPlan = string.IsNullOrWhiteSpace(request.PricingPlan) ? null : request.PricingPlan.Trim()
         };
 
         using var db = _dbFactory.CreateDbContext();
         db.Companies.Add(company);
         await db.SaveChangesAsync();
 
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.Website, company.PricingPlan });
     }
 
     [HttpDelete("companies/{id:int}")]
@@ -138,8 +140,14 @@ public class AdminController : ControllerBase
         if (request.LogoUrl is not null)
             company.LogoUrl = string.IsNullOrWhiteSpace(request.LogoUrl) ? null : request.LogoUrl;
 
+        if (request.Website is not null)
+            company.Website = string.IsNullOrWhiteSpace(request.Website) ? null : request.Website.Trim();
+
+        if (request.PricingPlan is not null)
+            company.PricingPlan = string.IsNullOrWhiteSpace(request.PricingPlan) ? null : request.PricingPlan.Trim();
+
         await db.SaveChangesAsync();
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl, company.Website, company.PricingPlan });
     }
 
     [HttpGet("kb/template")]
@@ -356,7 +364,7 @@ public class AdminController : ControllerBase
     }
 }
 
-public record CreateCompanyRequest(string Name, string SystemPrompt);
-public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl);
+public record CreateCompanyRequest(string Name, string SystemPrompt, string? Website = null, string? PricingPlan = null);
+public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl, string? Website = null, string? PricingPlan = null);
 public record ScrapeRequest(string Url);
 public record ScrapedEntry(string? Category, string? Question, string? Answer);

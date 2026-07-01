@@ -9,4 +9,6 @@ public class Company
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
     public string? LogoUrl { get; set; }
+    public string? Website { get; set; }
+    public string? PricingPlan { get; set; }
 }
