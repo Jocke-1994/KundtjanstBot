@@ -354,6 +354,7 @@ body {
 
 .chat-input input {
   flex: 1;
+  min-width: 0;
   padding: 9px 13px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -1620,6 +1621,11 @@ body {
   .chat-input button:not(.mic-button) {
     padding: 9px 10px;
     font-size: 0.85rem;
+  }
+
+  /* Mic-knappen tillkom efter #111 och räknades inte med då — samma krympning här */
+  .chat-input .mic-button {
+    padding: 9px 10px;
   }
 
   /* Loggtabell: dölj Svarstid och Tokens på mobil */
