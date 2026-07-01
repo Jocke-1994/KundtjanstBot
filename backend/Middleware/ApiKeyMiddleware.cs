@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using Backend.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Middleware;
 
-public class ApiKeyMiddleware
+public partial class ApiKeyMiddleware
 {
     private readonly RequestDelegate _next;
 
@@ -16,6 +17,11 @@ public class ApiKeyMiddleware
         "/health"
     ];
 
+    // Hostad chattsida (/chat/:companyId) — identifierar tenant via companyId i URL:en
+    // istället för X-Api-Key, eftersom en publik sida inte kan gömma en hemlig nyckel
+    [GeneratedRegex(@"^/api/public/(\d+)/")]
+    private static partial Regex PublicRoutePattern();
+
     public ApiKeyMiddleware(RequestDelegate next)
     {
         _next = next;
@@ -24,6 +30,23 @@ public class ApiKeyMiddleware
     public async Task InvokeAsync(HttpContext context, IDbContextFactory<AppDbContext> dbFactory)
     {
         var path = context.Request.Path.Value ?? "";
+
+        var publicMatch = PublicRoutePattern().Match(path);
+        if (publicMatch.Success)
+        {
+            using var publicDb = dbFactory.CreateDbContext();
+            var publicCompany = await publicDb.Companies.FindAsync(int.Parse(publicMatch.Groups[1].Value));
+            if (publicCompany == null || !publicCompany.IsActive)
+            {
+                context.Response.StatusCode = 404;
+                await context.Response.WriteAsync("Företaget hittades inte eller är inaktivt.");
+                return;
+            }
+
+            context.Items["CompanyId"] = publicCompany.Id;
+            await _next(context);
+            return;
+        }
 
         if (ExemptPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
         {

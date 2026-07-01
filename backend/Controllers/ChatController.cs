@@ -41,6 +41,7 @@ public class ChatController : ControllerBase
         message.Count(c => c == '?') > 1;
 
     [HttpPost]
+    [HttpPost("/api/public/{companyId:int}/chat")] // Hostad chattsida — companyId identifieras via URL, se ApiKeyMiddleware
     public async Task<IActionResult> Post([FromBody] ChatRequest request)
     {
         var companyId = HttpContext.Items["CompanyId"] as int? ?? 1;
