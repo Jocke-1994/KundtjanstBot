@@ -19,3 +19,6 @@ tests/results/test_*.txt
 .vs/
 .vscode/
 *.user
+
+# Genererade hemligheter (aldrig checkas in)
+backend/scripts/admin-pin-hash.txt

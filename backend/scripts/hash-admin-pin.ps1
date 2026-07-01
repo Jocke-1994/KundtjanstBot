@@ -27,10 +27,22 @@ $secretBytes = New-Object byte[] 32
 $rng.GetBytes($secretBytes)
 $adminTokenSecret = [Convert]::ToBase64String($secretBytes)
 
+$outFile = Join-Path $PSScriptRoot "admin-pin-hash.txt"
+$lines = @(
+    "ADMIN_PIN_HASH=$adminPinHash"
+    "ADMIN_TOKEN_SECRET=$adminTokenSecret"
+)
+$lines -join "`r`n" | Set-Content -Path $outFile -Encoding UTF8
+$lines -join "`r`n" | Set-Clipboard
+
 Write-Output ""
 Write-Output "Klistra in dessa som miljovariabler i Railway (backend-tjansten):"
 Write-Output ""
 Write-Output "ADMIN_PIN_HASH=$adminPinHash"
 Write-Output "ADMIN_TOKEN_SECRET=$adminTokenSecret"
 Write-Output ""
-Write-Output "Ta sedan bort den gamla ADMIN_PIN-variabeln fran Railway."
+Write-Output "OBS: raderna ovan kan radbrytas i terminalen om fonstret ar smalt -- kopiera INTE"
+Write-Output "direkt harifran. Bada raderna ar redan kopierade till urklipp (Ctrl+V i Railway),"
+Write-Output "och sparade i: $outFile"
+Write-Output ""
+Write-Output "Ta sedan bort den gamla ADMIN_PIN-variabeln fran Railway, och radera $outFile efterat."
