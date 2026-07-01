@@ -12,6 +12,22 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-07-01 (session 18)
+- fix: radbrytningsdrift i model-snapshot kraschade produktions-backend (PR #169 + #170, Closes #168)
+  - PR #167 genererade en migration lokalt på Windows, vilket fick model-snapshoten att spara
+    Lumio-systemprompten med \r\n medan git/Railway (Linux) faktiskt har \n — EF:s
+    PendingModelChangesWarning kraschade appen redan vid start
+  - PR #169: akut fix av snapshoten (matchade Linux/prod, men bröt lokal Windows-dev)
+  - PR #170: permanent fix — LumioSystemPrompt normaliseras med .Replace("\r\n", "\n"),
+    const → static readonly. Verifierat med `dotnet ef migrations has-pending-model-changes`
+    och ren start lokalt på Windows
+- feat: hostad chattsida per tenant, /chat/:companyId (issue #161, Closes #161)
+  - ApiKeyMiddleware känner igen /api/public/{companyId}/... och slår upp tenant via ID
+    istället för X-Api-Key (404 om företaget inte finns eller är inaktivt)
+  - ChatController/CompanyController/FeedbackController återanvänder befintliga actions via
+    en andra rutt-attribut — ingen duplicerad logik
+  - Chat.jsx: nya companyId/companyName-props växlar mellan publikt och widget-läge
+  - Ny PublicChatView.jsx + route i App.jsx
+  - Verifierat i webbläsare: chatt, KB-svar, feedback, 404 för inaktivt/obefintligt företag
 - feat: hemsida- och prisplan-fält på Company-modellen (issue #160, Closes #160)
   - Website och PricingPlan (nullable) tillagda på Company
   - AdminController: CreateCompany, UpdateCompany, GetCompanies läser/skriver fälten

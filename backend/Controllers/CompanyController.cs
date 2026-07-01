@@ -18,6 +18,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpGet("config")]
+    [HttpGet("/api/public/{companyId:int}/config")] // Hostad chattsida — companyId identifieras via URL, se ApiKeyMiddleware
     public async Task<IActionResult> GetConfig()
     {
         var companyId = HttpContext.Items["CompanyId"] as int? ?? 1;

@@ -19,6 +19,7 @@ public class FeedbackController : ControllerBase
     }
 
     [HttpPost]
+    [HttpPost("/api/public/{companyId:int}/feedback")] // Hostad chattsida — companyId identifieras via URL, se ApiKeyMiddleware
     public async Task<IActionResult> Post([FromBody] FeedbackRequest request)
     {
         var companyId = HttpContext.Items["CompanyId"] as int? ?? 1;

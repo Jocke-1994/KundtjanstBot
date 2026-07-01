@@ -11,7 +11,13 @@ function msgClass(m) {
   return "assistant";
 }
 
-export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed }) {
+export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed, companyId, companyName }) {
+  // Hostad chattsida (publikt läge): identifieras via companyId i URL:en istället för X-Api-Key
+  const chatUrl = companyId ? `${API_URL}/api/public/${companyId}/chat` : `${API_URL}/api/chat`;
+  const feedbackUrl = companyId ? `${API_URL}/api/public/${companyId}/feedback` : `${API_URL}/api/feedback`;
+  const authHeaders = companyId ? {} : { "X-Api-Key": API_KEY };
+  const displayName = companyName || "Lumio";
+
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -58,9 +64,9 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     onMessageSent?.(question);
 
     try {
-      const res = await fetch(`${API_URL}/api/chat`, {
+      const res = await fetch(chatUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ message: question, messages: updatedMessages }),
       });
 
@@ -77,9 +83,9 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
 
   async function sendFeedback(logId, isPositive, comment, msgIndex) {
     try {
-      await fetch(`${API_URL}/api/feedback`, {
+      await fetch(feedbackUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ conversationLogId: logId, isPositive, comment: comment ?? null }),
       });
     } catch {}
@@ -108,9 +114,15 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   return (
     <div className="chat-container">
       <div className="chat-header">
-        <h1>Lumios kundtjänstbot</h1>
-        <p>Fråga mig om nummerflyttning, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
-        <p className="chat-header-disclaimer">OBS: Lumio är ett fiktivt telekomföretag skapat i utbildningssyfte. Boten kan ha fel — informationen kontrolleras och uppdateras regelbundet.</p>
+        <h1>{displayName}s kundtjänstbot</h1>
+        {companyId ? (
+          <p>Ställ din fråga så hjälper jag dig.</p>
+        ) : (
+          <>
+            <p>Fråga mig om nummerflyttning, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
+            <p className="chat-header-disclaimer">OBS: Lumio är ett fiktivt telekomföretag skapat i utbildningssyfte. Boten kan ha fel — informationen kontrolleras och uppdateras regelbundet.</p>
+          </>
+        )}
       </div>
       <div className="chat-messages">
         {messages.map((m, i) => (
