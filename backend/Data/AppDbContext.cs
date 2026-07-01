@@ -51,7 +51,10 @@ public class AppDbContext : DbContext
         });
     }
 
-    private const string LumioSystemPrompt =
+    // .Replace normaliserar radbrytningar till \n oavsett om filen checkas ut med LF (Linux/Railway)
+    // eller CRLF (Windows, via core.autocrlf) — annars ser EF:s modell olika ut per plattform och
+    // Migrate() kraschar med PendingModelChangesWarning vid start (se incident #168).
+    private static readonly string LumioSystemPrompt =
         @"Du är en AI-driven kundtjänstbot för Lumio. Du hjälper kunder med frågor om de ämnen som listas nedan.
 
 OBS: Lumio är ett fiktivt exempelföretag skapat i utbildningssyfte.
@@ -283,5 +286,5 @@ Följande frågor kan boten INTE besvara — hänvisa alltid till Lumios hemsida
 - Tekniska fel och driftstörningar
 - Beställning av nya produkter
 
-För dessa frågor: besök lumio.se eller ring 010-12345";
+För dessa frågor: besök lumio.se eller ring 010-12345".Replace("\r\n", "\n");
 }
