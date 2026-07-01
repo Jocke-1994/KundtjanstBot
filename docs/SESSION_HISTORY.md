@@ -12,6 +12,11 @@
 - API-nyckel läggs i backend/appsettings.Development.json (gitignorerad)
 
 ## 2026-06-30 (session 17)
+- feat: rensa KB-poster per tenant i admin-dashboard (PR #159, Closes #159)
+  - KnowledgeBaseService.ClearEntries() tar bort alla poster + rensar cache
+  - DELETE /api/admin/kb/{companyId} med X-Admin-Token-skydd
+  - "Rensa KB"-knapp i KB-panelen när kbCount > 0, med bekräftelsedialog
+  - kbCount uppdateras direkt i UI utan sidomladdning
 - feat: feedback-statistik i rapport-vy per tenant (PR #158, Closes #125)
   - Nöjdhet-kort med procent + thumbs-räkning i TenantView
   - Negativa kommentarer visas i röd sektion med datum (max 20)

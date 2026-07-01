@@ -33,7 +33,7 @@
 - [x] Förbättrad CSV-mall med företagsnamn och exempelrader (PR #156, Closes #152)
 - [x] KB-antal och logo-thumbnail på företagskort (PR #157, Closes #153)
 - [x] Statistik/feedback-vy i admin (PR #158, Closes #125)
-- [ ] Rensa gamla KB-poster per tenant (DELETE endpoint)
+- [x] Rensa gamla KB-poster per tenant (DELETE endpoint) (PR #159, Closes #159)
 - [ ] Onboarding-flöde för ny tenant (wizard i admin)
 
 ### Beroenden
