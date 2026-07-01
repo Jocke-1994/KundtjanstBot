@@ -69,7 +69,7 @@ export default function AdminPinModal({ onSuccess }) {
               key={i}
               ref={(el) => (inputRefs.current[i] = el)}
               className={`pin-input${error ? " pin-input--error" : ""}`}
-              type="text"
+              type="password"
               inputMode="numeric"
               maxLength={1}
               value={d}
