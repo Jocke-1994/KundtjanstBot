@@ -125,6 +125,11 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
         )}
       </div>
       <div className="chat-messages">
+        <div className="message-group">
+          <div className="message assistant">
+            Hej! Jag är {displayName}s virtuella assistent. Vad kan jag hjälpa dig med?
+          </div>
+        </div>
         {messages.map((m, i) => (
           <div key={i} className="message-group">
             <div className={`message ${msgClass(m)}`}>
