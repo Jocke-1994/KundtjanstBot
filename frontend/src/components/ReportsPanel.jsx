@@ -81,21 +81,33 @@ function GlobalView({ data, onSelectTenant }) {
 
 function TenantView({ companyId, companyName, token, onBack, onSessionExpired }) {
   const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setError(false);
     fetch(`${API_URL}/api/admin/reports/${companyId}`, {
       headers: { "X-Admin-Token": token },
     })
       .then(res => {
         if (res.status === 401) { onSessionExpired(); return null; }
+        if (!res.ok) { setError(true); return null; }
         return res.json();
       })
       .then(d => { if (d) setData(d); })
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [companyId]);
 
   if (loading) return <div className="reports-loading">Laddar...</div>;
+  if (error) {
+    return (
+      <div className="reports-content">
+        <button className="reports-back" onClick={onBack}>← Tillbaka</button>
+        <p className="reports-empty">Kunde inte hämta rapporten för {companyName}. Försök igen senare.</p>
+      </div>
+    );
+  }
   if (!data)   return null;
 
   const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions, feedback: fb } = data;
@@ -175,6 +187,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
 
 export default function ReportsPanel({ token, onSessionExpired }) {
   const [globalData, setGlobalData] = useState(null);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedTenant, setSelectedTenant] = useState(null);
 
@@ -184,9 +197,11 @@ export default function ReportsPanel({ token, onSessionExpired }) {
     })
       .then(res => {
         if (res.status === 401) { onSessionExpired(); return null; }
+        if (!res.ok) { setError(true); return null; }
         return res.json();
       })
       .then(d => { if (d) setGlobalData(d); })
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -203,6 +218,7 @@ export default function ReportsPanel({ token, onSessionExpired }) {
       </div>
 
       {loading && <div className="reports-loading">Laddar...</div>}
+      {!loading && error && <p className="reports-empty">Kunde inte hämta rapporterna. Försök igen senare.</p>}
 
       {!loading && globalData && !selectedTenant && (
         <GlobalView
