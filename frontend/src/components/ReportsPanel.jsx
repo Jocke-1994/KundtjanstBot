@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
+const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
+
+function formatTime(iso) {
+  return new Date(iso).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
 
 function StatCard({ label, value, sub }) {
   return (
@@ -79,6 +84,62 @@ function GlobalView({ data, onSelectTenant }) {
   );
 }
 
+function DailyVolumeRow({ companyId, token, date, count }) {
+  const [open, setOpen] = useState(false);
+  const [conversations, setConversations] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const toggle = () => {
+    if (count === 0) return;
+    if (!open && conversations === null) {
+      setLoading(true);
+      fetch(`${API_URL}/api/admin/reports/${companyId}/day/${date}`, {
+        headers: { "X-Admin-Token": token },
+      })
+        .then(res => (res.ok ? res.json() : { conversations: [] }))
+        .then(d => setConversations(d.conversations ?? []))
+        .catch(() => setConversations([]))
+        .finally(() => setLoading(false));
+    }
+    setOpen(o => !o);
+  };
+
+  return (
+    <>
+      <tr
+        className={`${count === 0 ? "" : "reports-table-row"}${open ? " log-row--open" : ""}`}
+        onClick={toggle}
+      >
+        <td className="reports-mono">{date}</td>
+        <td>{count}</td>
+      </tr>
+      {open && (
+        <tr className="log-detail-row">
+          <td colSpan={2}>
+            {loading ? (
+              <p className="reports-empty">Laddar...</p>
+            ) : conversations.length === 0 ? (
+              <p className="reports-empty">Inga konversationer denna dag.</p>
+            ) : (
+              <div className="log-detail">
+                {conversations.map((c, i) => (
+                  <div key={i} className="log-detail-block">
+                    <span className="log-detail-label">
+                      {formatTime(c.timestamp)} · <span className={`log-badge log-badge--${c.source}`}>{SOURCE_LABEL[c.source] ?? c.source}</span>
+                    </span>
+                    <p className="log-detail-text"><strong>Fråga:</strong> {c.question}</p>
+                    <p className="log-detail-text"><strong>Svar:</strong> {c.answer}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
 function TenantView({ companyId, companyName, token, onBack, onSessionExpired }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -142,10 +203,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
             <thead><tr><th>Datum</th><th>Konversationer</th></tr></thead>
             <tbody>
               {dailyVolume.map(d => (
-                <tr key={d.date}>
-                  <td className="reports-mono">{d.date}</td>
-                  <td>{d.count}</td>
-                </tr>
+                <DailyVolumeRow key={d.date} companyId={companyId} token={token} date={d.date} count={d.count} />
               ))}
             </tbody>
           </table>
