@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -7,11 +7,16 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace backend.Migrations
 {
     /// <inheritdoc />
-    public partial class AddFeedbackTable : Migration
+    public partial class AddFeedbackTableAndCompanyLogoUrl : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // LogoUrl finns redan i produktionsdatabasen (tillagd manuellt via psql i en
+            // tidigare session, aldrig via en riktig EF-migrering) — IF NOT EXISTS gör
+            // detta idempotent för miljöer som saknar kolumnen.
+            migrationBuilder.Sql("ALTER TABLE \"Companies\" ADD COLUMN IF NOT EXISTS \"LogoUrl\" text;");
+
             migrationBuilder.CreateTable(
                 name: "Feedbacks",
                 columns: table => new
@@ -57,6 +62,8 @@ namespace backend.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Feedbacks");
+
+            migrationBuilder.Sql("ALTER TABLE \"Companies\" DROP COLUMN IF EXISTS \"LogoUrl\";");
         }
     }
 }

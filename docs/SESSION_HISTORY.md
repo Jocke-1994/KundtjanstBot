@@ -1,5 +1,24 @@
 # Session History
 
+## 2026-07-02 (session 20)
+- fix: rapportvyn per tenant var tom pga saknad Feedbacks-tabell (PR #192, Closes #190)
+  - Rotorsak: Migrations/20260629130000_AddFeedbackTable.cs och 20260629150000_AddCompanyLogoUrl.cs
+    var handskrivna utan matchande .Designer.cs/[Migration]-attribut — EF Core kände aldrig
+    igen dem, så Migrate() applicerade dem aldrig, trots att de legat i repot sedan session 16/17
+  - Feedbacks-tabellen har därför aldrig funnits i databasen — ReportsController.GetByCompany
+    kraschade (42P01) när tenant-vyn hämtade feedbackstatistik, och ReportsPanel.jsx gjorde
+    res.json() utan att kolla statuskod så sidan blev tom istället för att visa ett fel
+  - Konsekvens som upptäcktes samtidigt: POST /api/feedback (tumme upp/ner i chattwidgeten)
+    har sannolikt failat tyst i produktion sedan funktionen lades till (PR #141)
+  - Åtgärd: tog bort de två orphanade migreringsfilerna, återställde modellsnapshoten till
+    sant läge, genererade en ny korrekt migrering (AddFeedbackTableAndCompanyLogoUrl) —
+    Feedbacks-tabell + LogoUrl-kolumn idempotent (IF NOT EXISTS, då LogoUrl redan fanns i
+    produktions-DB sedan tidigare manuell fix i session 17)
+  - Verifierat: migreringen kördes rent mot produktions-DB (delad med lokal dev), tenant-vyn
+    i Rapporter visar nu korrekt data för Lumio i webbläsaren, inga konsolfel
+  - OBS: tests/run-tests.ps1 saknar X-Api-Key sedan API-nyckel-middleware infördes (session 14)
+    och failar med 401 på alla 42 frågor — orelaterat till denna fix, loggat som issue #191
+
 ## 2026-07-02 (session 19)
 - /verify: main uppdaterad med feat: välkomstmeddelande vid chattstart (PR #183, Closes #182)
   - Verifierat i webbläsare lokalt: hälsningen "Hej! Jag är Lumios virtuella assistent. Vad kan jag
