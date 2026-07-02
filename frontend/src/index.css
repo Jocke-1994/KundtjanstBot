@@ -1346,6 +1346,32 @@ body {
   margin: 0;
 }
 
+.reports-date-filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.reports-date-filter label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.reports-date-filter input[type="date"] {
+  font-size: 0.85rem;
+  padding: 5px 8px;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  font-family: inherit;
+}
+
 /* ── Stat-kort ── */
 
 .stat-cards {
@@ -1507,18 +1533,22 @@ body {
 }
 
 .reports-top-question {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
   font-size: 0.82rem;
   padding: 4px 0;
   border-bottom: 1px solid #f0f2f5;
   counter-increment: question-counter;
+  cursor: pointer;
 }
 
 .reports-top-question:last-child {
   border-bottom: none;
+}
+
+.reports-top-question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .reports-feedback-list {

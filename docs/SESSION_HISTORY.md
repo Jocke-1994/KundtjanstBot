@@ -1,5 +1,20 @@
 # Session History
 
+## 2026-07-03 (session 22)
+- feat: fritt datumfilter och expanderbara Topp 10-frågor i Rapporter (PR #196, Closes #195)
+  - ReportsController.GetByCompany tar emot valfria query-params from/to (yyyy-MM-dd),
+    filtrerar hela tenant-rapporten utifrån perioden — oförändrat beteende utan filter
+  - "Daglig volym" visar alla dagar i vald period istället för fasta senaste 7 dagarna
+    när ett filter är aktivt
+  - Ny endpoint GET /api/admin/reports/{companyId}/question?text=...&from=...&to=...
+  - TopQuestionRow fäller ut varje Topp 10-fråga vid klick (datum, tid, svar)
+  - Verifierat i webbläsare: filter 2026-07-01–07-02 räknade om alla siffror korrekt,
+    Rensa filter återställde till all-time/senaste 7 dagar
+  - OBS: en Chrome-flik fastnade under testning av datumfälten (orelaterat till koden,
+    löstes med ny flik) — form_input mot elementref fungerar tillförlitligt för att
+    sätta <input type="date">, till skillnad från simulerad tangentbordsinmatning som
+    ger fel resultat i segmenterade datumfält
+
 ## 2026-07-03 (session 21)
 - feat: visa dagens konversationer i Daglig volym, Rapporter (PR #194, Closes #193)
   - Ny endpoint GET /api/admin/reports/{companyId}/day/{datum}
