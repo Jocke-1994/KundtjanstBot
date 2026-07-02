@@ -2,6 +2,7 @@ export default function Sidebar({ isOpen, onClose, activeView, onNavigate }) {
   const items = [
     { key: "chatt",     icon: "💬", label: "Chatt" },
     { key: "företag",  icon: "🏢", label: "Företag" },
+    { key: "kunskapsbas", icon: "📚", label: "Kunskapsbas" },
     { key: "rapporter", icon: "📊", label: "Rapporter" },
   ];
 

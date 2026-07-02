@@ -198,6 +198,80 @@ public class AdminController : ControllerBase
         return Ok(new { deleted });
     }
 
+    [HttpGet("kb/{companyId:int}")]
+    public async Task<IActionResult> GetKbEntries(
+        int companyId,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        using var db = _dbFactory.CreateDbContext();
+        if (!await db.Companies.AnyAsync(c => c.Id == companyId))
+            return NotFound(new { error = "Företag hittades inte." });
+
+        var entries = _kb.GetAll(companyId)
+            .OrderBy(e => e.Category).ThenBy(e => e.Id)
+            .Select(e => new { e.Id, e.CompanyId, e.Category, e.Question, e.Answer, e.Level });
+
+        return Ok(entries);
+    }
+
+    [HttpPost("kb/{companyId:int}/entry")]
+    public async Task<IActionResult> AddKbEntry(
+        int companyId,
+        [FromHeader(Name = "X-Admin-Token")] string? token,
+        [FromBody] KbEntryRequest request)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        using var db = _dbFactory.CreateDbContext();
+        if (!await db.Companies.AnyAsync(c => c.Id == companyId))
+            return NotFound(new { error = "Företag hittades inte." });
+
+        if (string.IsNullOrWhiteSpace(request.Question) || string.IsNullOrWhiteSpace(request.Answer))
+            return BadRequest(new { error = "Fråga och svar krävs." });
+
+        var entry = _kb.AddManualEntry(companyId, string.IsNullOrWhiteSpace(request.Category) ? "Övrigt" : request.Category.Trim(), request.Question.Trim(), request.Answer.Trim());
+        return Ok(new { entry.Id, entry.CompanyId, entry.Category, entry.Question, entry.Answer, entry.Level });
+    }
+
+    [HttpPut("kb/{companyId:int}/entry/{id:int}")]
+    public IActionResult UpdateKbEntry(
+        int companyId,
+        int id,
+        [FromHeader(Name = "X-Admin-Token")] string? token,
+        [FromBody] KbEntryRequest request)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        if (string.IsNullOrWhiteSpace(request.Question) || string.IsNullOrWhiteSpace(request.Answer))
+            return BadRequest(new { error = "Fråga och svar krävs." });
+
+        var entry = _kb.UpdateEntry(id, companyId, string.IsNullOrWhiteSpace(request.Category) ? "Övrigt" : request.Category.Trim(), request.Question.Trim(), request.Answer.Trim());
+        if (entry == null)
+            return NotFound(new { error = "Posten hittades inte." });
+
+        return Ok(new { entry.Id, entry.CompanyId, entry.Category, entry.Question, entry.Answer, entry.Level });
+    }
+
+    [HttpDelete("kb/{companyId:int}/entry/{id:int}")]
+    public IActionResult DeleteKbEntry(
+        int companyId,
+        int id,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        if (!_kb.DeleteEntry(id, companyId))
+            return NotFound(new { error = "Posten hittades inte." });
+
+        return Ok(new { deleted = id });
+    }
+
     [HttpPost("kb/import/{companyId:int}")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> ImportKb(
@@ -367,3 +441,4 @@ public record CreateCompanyRequest(string Name, string SystemPrompt, string? Web
 public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl, string? Website = null, string? PricingPlan = null);
 public record ScrapeRequest(string Url);
 public record ScrapedEntry(string? Category, string? Question, string? Answer);
+public record KbEntryRequest(string? Category, string Question, string Answer);
