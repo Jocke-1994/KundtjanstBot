@@ -54,20 +54,34 @@ public class ReportsController : ControllerBase
         });
     }
 
+    private static bool TryParseDate(string? value, out DateTime date)
+    {
+        return DateTime.TryParseExact(value, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out date);
+    }
+
     [HttpGet("{companyId:int}")]
     public async Task<IActionResult> GetByCompany(
         int companyId,
+        [FromQuery] string? from,
+        [FromQuery] string? to,
         [FromHeader(Name = "X-Admin-Token")] string? token)
     {
         if (!_tokenService.IsValid(token))
             return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        DateTime? fromDate = TryParseDate(from, out var f) ? f.Date : null;
+        DateTime? toDate   = TryParseDate(to, out var t) ? t.Date : null;
 
         using var db = _dbFactory.CreateDbContext();
         var company = await db.Companies.FindAsync(companyId);
         if (company == null)
             return NotFound(new { error = "Företag hittades inte." });
 
-        var logs = await db.Logs.Where(l => l.CompanyId == companyId).ToListAsync();
+        var logsQuery = db.Logs.Where(l => l.CompanyId == companyId);
+        if (fromDate.HasValue) logsQuery = logsQuery.Where(l => l.Timestamp.Date >= fromDate.Value);
+        if (toDate.HasValue)   logsQuery = logsQuery.Where(l => l.Timestamp.Date <= toDate.Value);
+        var logs = await logsQuery.ToListAsync();
+
         var total   = logs.Count;
         var kb      = logs.Count(l => l.Source == "kb");
         var ai      = logs.Count(l => l.Source == "ai");
@@ -77,9 +91,11 @@ public class ReportsController : ControllerBase
         var tokensIn   = logs.Where(l => l.TokensIn.HasValue).Select(l => (double)l.TokensIn!.Value).ToList();
         var tokensOut  = logs.Where(l => l.TokensOut.HasValue).Select(l => (double)l.TokensOut!.Value).ToList();
 
-        var cutoff = DateTime.UtcNow.Date.AddDays(-6);
-        var daily = Enumerable.Range(0, 7)
-            .Select(i => cutoff.AddDays(i))
+        var rangeStart = fromDate ?? DateTime.UtcNow.Date.AddDays(-6);
+        var rangeEnd   = toDate ?? DateTime.UtcNow.Date;
+        var dayCount   = Math.Max(0, (rangeEnd - rangeStart).Days) + 1;
+        var daily = Enumerable.Range(0, dayCount)
+            .Select(i => rangeStart.AddDays(i))
             .Select(date => new
             {
                 Date  = date.ToString("yyyy-MM-dd"),
@@ -94,8 +110,10 @@ public class ReportsController : ControllerBase
             .Select(g => new { Question = g.First().Question, Count = g.Count() })
             .ToList();
 
-        var feedbacks = await db.Feedbacks
-            .Where(f => f.CompanyId == companyId)
+        var feedbacksQuery = db.Feedbacks.Where(f => f.CompanyId == companyId);
+        if (fromDate.HasValue) feedbacksQuery = feedbacksQuery.Where(f => f.CreatedAt.Date >= fromDate.Value);
+        if (toDate.HasValue)   feedbacksQuery = feedbacksQuery.Where(f => f.CreatedAt.Date <= toDate.Value);
+        var feedbacks = await feedbacksQuery
             .OrderByDescending(f => f.CreatedAt)
             .ToListAsync();
 
@@ -130,7 +148,7 @@ public class ReportsController : ControllerBase
         if (!_tokenService.IsValid(token))
             return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
 
-        if (!DateTime.TryParseExact(date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var day))
+        if (!TryParseDate(date, out var day))
             return BadRequest(new { error = "Ogiltigt datumformat, förväntar yyyy-MM-dd." });
 
         using var db = _dbFactory.CreateDbContext();
@@ -151,5 +169,41 @@ public class ReportsController : ControllerBase
             .ToListAsync();
 
         return Ok(new { Date = date, Conversations = conversations });
+    }
+
+    [HttpGet("{companyId:int}/question")]
+    public async Task<IActionResult> GetByCompanyAndQuestion(
+        int companyId,
+        [FromQuery] string text,
+        [FromQuery] string? from,
+        [FromQuery] string? to,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        if (string.IsNullOrWhiteSpace(text))
+            return BadRequest(new { error = "Frågetext saknas." });
+
+        DateTime? fromDate = TryParseDate(from, out var f) ? f.Date : null;
+        DateTime? toDate   = TryParseDate(to, out var t) ? t.Date : null;
+
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies.FindAsync(companyId);
+        if (company == null)
+            return NotFound(new { error = "Företag hittades inte." });
+
+        var normalized = text.Trim().ToLower();
+        var logsQuery = db.Logs.Where(l => l.CompanyId == companyId);
+        if (fromDate.HasValue) logsQuery = logsQuery.Where(l => l.Timestamp.Date >= fromDate.Value);
+        if (toDate.HasValue)   logsQuery = logsQuery.Where(l => l.Timestamp.Date <= toDate.Value);
+
+        var occurrences = (await logsQuery.ToListAsync())
+            .Where(l => l.Question.Trim().ToLower() == normalized)
+            .OrderBy(l => l.Timestamp)
+            .Select(l => new { l.Timestamp, l.Answer })
+            .ToList();
+
+        return Ok(new { Question = text, Occurrences = occurrences });
     }
 }

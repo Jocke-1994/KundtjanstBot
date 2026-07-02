@@ -140,14 +140,67 @@ function DailyVolumeRow({ companyId, token, date, count }) {
   );
 }
 
+function TopQuestionRow({ companyId, token, question, count, fromDate, toDate }) {
+  const [open, setOpen] = useState(false);
+  const [occurrences, setOccurrences] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const toggle = () => {
+    if (!open && occurrences === null) {
+      setLoading(true);
+      const params = new URLSearchParams({ text: question });
+      if (fromDate) params.set("from", fromDate);
+      if (toDate) params.set("to", toDate);
+      fetch(`${API_URL}/api/admin/reports/${companyId}/question?${params.toString()}`, {
+        headers: { "X-Admin-Token": token },
+      })
+        .then(res => (res.ok ? res.json() : { occurrences: [] }))
+        .then(d => setOccurrences(d.occurrences ?? []))
+        .catch(() => setOccurrences([]))
+        .finally(() => setLoading(false));
+    }
+    setOpen(o => !o);
+  };
+
+  return (
+    <li className={`reports-top-question${open ? " log-row--open" : ""}`} onClick={toggle}>
+      <div className="reports-top-question-header">
+        <span className="reports-question-text">{question}</span>
+        <span className="reports-question-count">{count}×</span>
+      </div>
+      {open && (
+        loading ? <p className="reports-empty">Laddar...</p> : (
+          <div className="log-detail">
+            {occurrences.map((o, i) => (
+              <div key={i} className="log-detail-block">
+                <span className="log-detail-label">
+                  {new Date(o.timestamp).toLocaleDateString("sv-SE")} · {formatTime(o.timestamp)}
+                </span>
+                <p className="log-detail-text">{o.answer}</p>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+    </li>
+  );
+}
+
 function TenantView({ companyId, companyName, token, onBack, onSessionExpired }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   useEffect(() => {
     setError(false);
-    fetch(`${API_URL}/api/admin/reports/${companyId}`, {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (fromDate) params.set("from", fromDate);
+    if (toDate) params.set("to", toDate);
+    const qs = params.toString();
+    fetch(`${API_URL}/api/admin/reports/${companyId}${qs ? `?${qs}` : ""}`, {
       headers: { "X-Admin-Token": token },
     })
       .then(res => {
@@ -158,87 +211,109 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
       .then(d => { if (d) setData(d); })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, [companyId]);
+  }, [companyId, fromDate, toDate]);
 
-  if (loading) return <div className="reports-loading">Laddar...</div>;
-  if (error) {
-    return (
-      <div className="reports-content">
-        <button className="reports-back" onClick={onBack}>← Tillbaka</button>
-        <p className="reports-empty">Kunde inte hämta rapporten för {companyName}. Försök igen senare.</p>
-      </div>
-    );
-  }
-  if (!data)   return null;
-
-  const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions, feedback: fb } = data;
-  const kbPct = total > 0 ? Math.round((sb.kb / total) * 100) : 0;
-  const fbTotal = fb ? fb.positive + fb.negative : 0;
-  const fbPosPct = fbTotal > 0 ? Math.round((fb.positive / fbTotal) * 100) : null;
+  const hasFilter = Boolean(fromDate || toDate);
 
   return (
     <div className="reports-content">
       <button className="reports-back" onClick={onBack}>← Tillbaka</button>
       <h2 className="reports-tenant-title">{companyName}</h2>
 
-      <div className="stat-cards">
-        <StatCard label="Konversationer" value={total} />
-        <StatCard label="KB-träff" value={`${kbPct}%`} sub={`${sb.kb} av ${total}`} />
-        <StatCard label="Snitt svarstid" value={avgLatencyMs > 0 ? `${avgLatencyMs} ms` : "—"} />
-        <StatCard label="Snitt tokens/svar" value={avgTokensOut > 0 ? avgTokensOut : "—"} />
-        {fb && <StatCard label="Nöjdhet" value={fbPosPct !== null ? `${fbPosPct}%` : "—"} sub={fbTotal > 0 ? `${fb.positive} 👍 · ${fb.negative} 👎` : "Ingen feedback"} />}
+      <div className="reports-date-filter">
+        <label>
+          Från
+          <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} />
+        </label>
+        <label>
+          Till
+          <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} />
+        </label>
+        {hasFilter && (
+          <button className="reports-back" onClick={() => { setFromDate(""); setToDate(""); }}>
+            Rensa filter
+          </button>
+        )}
       </div>
 
-      <div className="reports-section">
-        <h3 className="reports-section-title">Källfördelning</h3>
-        <SourceBar label="KB-träff"  count={sb.kb}      total={total} color="#2e7d32" />
-        <SourceBar label="AI-anrop"  count={sb.ai}      total={total} color="#0066cc" />
-        <SourceBar label="Blockerad" count={sb.blocked}  total={total} color="#c62828" />
-      </div>
-
-      <div className="reports-two-col">
-        <div className="reports-section">
-          <h3 className="reports-section-title">Daglig volym (7 dagar)</h3>
-          <table className="reports-table">
-            <thead><tr><th>Datum</th><th>Konversationer</th></tr></thead>
-            <tbody>
-              {dailyVolume.map(d => (
-                <DailyVolumeRow key={d.date} companyId={companyId} token={token} date={d.date} count={d.count} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="reports-section">
-          <h3 className="reports-section-title">Top 10 frågor</h3>
-          {topQuestions.length === 0
-            ? <p className="reports-empty">Inga frågor än.</p>
-            : (
-              <ol className="reports-top-questions">
-                {topQuestions.map((q, i) => (
-                  <li key={i} className="reports-top-question">
-                    <span className="reports-question-text">{q.question}</span>
-                    <span className="reports-question-count">{q.count}×</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-        </div>
-      </div>
-
-      {fb && fb.negativeComments.length > 0 && (
-        <div className="reports-section">
-          <h3 className="reports-section-title">Negativ feedback med kommentarer</h3>
-          <ul className="reports-feedback-list">
-            {fb.negativeComments.map((c, i) => (
-              <li key={i} className="reports-feedback-item">
-                <span className="reports-feedback-comment">{c.comment}</span>
-                <span className="reports-feedback-date">{new Date(c.createdAt).toLocaleDateString("sv-SE")}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {loading && <div className="reports-loading">Laddar...</div>}
+      {!loading && error && (
+        <p className="reports-empty">Kunde inte hämta rapporten för {companyName}. Försök igen senare.</p>
       )}
+      {!loading && !error && data && (() => {
+        const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions, feedback: fb } = data;
+        const kbPct = total > 0 ? Math.round((sb.kb / total) * 100) : 0;
+        const fbTotal = fb ? fb.positive + fb.negative : 0;
+        const fbPosPct = fbTotal > 0 ? Math.round((fb.positive / fbTotal) * 100) : null;
+
+        return (
+          <>
+            <div className="stat-cards">
+              <StatCard label="Konversationer" value={total} />
+              <StatCard label="KB-träff" value={`${kbPct}%`} sub={`${sb.kb} av ${total}`} />
+              <StatCard label="Snitt svarstid" value={avgLatencyMs > 0 ? `${avgLatencyMs} ms` : "—"} />
+              <StatCard label="Snitt tokens/svar" value={avgTokensOut > 0 ? avgTokensOut : "—"} />
+              {fb && <StatCard label="Nöjdhet" value={fbPosPct !== null ? `${fbPosPct}%` : "—"} sub={fbTotal > 0 ? `${fb.positive} 👍 · ${fb.negative} 👎` : "Ingen feedback"} />}
+            </div>
+
+            <div className="reports-section">
+              <h3 className="reports-section-title">Källfördelning</h3>
+              <SourceBar label="KB-träff"  count={sb.kb}      total={total} color="#2e7d32" />
+              <SourceBar label="AI-anrop"  count={sb.ai}      total={total} color="#0066cc" />
+              <SourceBar label="Blockerad" count={sb.blocked}  total={total} color="#c62828" />
+            </div>
+
+            <div className="reports-two-col">
+              <div className="reports-section">
+                <h3 className="reports-section-title">Daglig volym {hasFilter ? "(vald period)" : "(7 dagar)"}</h3>
+                <table className="reports-table">
+                  <thead><tr><th>Datum</th><th>Konversationer</th></tr></thead>
+                  <tbody>
+                    {dailyVolume.map(d => (
+                      <DailyVolumeRow key={d.date} companyId={companyId} token={token} date={d.date} count={d.count} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="reports-section">
+                <h3 className="reports-section-title">Top 10 frågor</h3>
+                {topQuestions.length === 0
+                  ? <p className="reports-empty">Inga frågor än.</p>
+                  : (
+                    <ol className="reports-top-questions">
+                      {topQuestions.map((q, i) => (
+                        <TopQuestionRow
+                          key={i}
+                          companyId={companyId}
+                          token={token}
+                          question={q.question}
+                          count={q.count}
+                          fromDate={fromDate}
+                          toDate={toDate}
+                        />
+                      ))}
+                    </ol>
+                  )}
+              </div>
+            </div>
+
+            {fb && fb.negativeComments.length > 0 && (
+              <div className="reports-section">
+                <h3 className="reports-section-title">Negativ feedback med kommentarer</h3>
+                <ul className="reports-feedback-list">
+                  {fb.negativeComments.map((c, i) => (
+                    <li key={i} className="reports-feedback-item">
+                      <span className="reports-feedback-comment">{c.comment}</span>
+                      <span className="reports-feedback-date">{new Date(c.createdAt).toLocaleDateString("sv-SE")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }
