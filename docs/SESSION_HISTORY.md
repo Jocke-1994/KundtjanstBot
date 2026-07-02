@@ -1,5 +1,13 @@
 # Session History
 
+## 2026-07-03 (session 21)
+- feat: visa dagens konversationer i Daglig volym, Rapporter (PR #194, Closes #193)
+  - Ny endpoint GET /api/admin/reports/{companyId}/day/{datum}
+  - DailyVolumeRow-komponent i ReportsPanel.jsx fäller ut dagens konversationer
+    (tid, källa, fråga, svar) inline vid klick, samma stil som Logg-panelen
+  - Verifierat i webbläsare: expand/collapse fungerar, dagar utan konversationer
+    är inte klickbara
+
 ## 2026-07-02 (session 20)
 - fix: rapportvyn per tenant var tom pga saknad Feedbacks-tabell (PR #192, Closes #190)
   - Rotorsak: Migrations/20260629130000_AddFeedbackTable.cs och 20260629150000_AddCompanyLogoUrl.cs
