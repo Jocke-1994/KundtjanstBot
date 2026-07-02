@@ -120,4 +120,36 @@ public class ReportsController : ControllerBase
             Feedback         = new { Positive = fbPositive, Negative = fbNegative, NegativeComments = negativeComments }
         });
     }
+
+    [HttpGet("{companyId:int}/day/{date}")]
+    public async Task<IActionResult> GetByCompanyAndDay(
+        int companyId,
+        string date,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        if (!DateTime.TryParseExact(date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var day))
+            return BadRequest(new { error = "Ogiltigt datumformat, förväntar yyyy-MM-dd." });
+
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies.FindAsync(companyId);
+        if (company == null)
+            return NotFound(new { error = "Företag hittades inte." });
+
+        var conversations = await db.Logs
+            .Where(l => l.CompanyId == companyId && l.Timestamp.Date == day.Date)
+            .OrderBy(l => l.Timestamp)
+            .Select(l => new
+            {
+                l.Timestamp,
+                l.Question,
+                l.Answer,
+                l.Source
+            })
+            .ToListAsync();
+
+        return Ok(new { Date = date, Conversations = conversations });
+    }
 }
