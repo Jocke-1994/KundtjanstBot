@@ -7,6 +7,7 @@ import AdminPinModal from "../components/AdminPinModal";
 import Sidebar from "../components/Sidebar";
 import CompaniesPanel from "../components/CompaniesPanel";
 import ReportsPanel from "../components/ReportsPanel";
+import KnowledgeBasePanel from "../components/KnowledgeBasePanel";
 import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 const MIN_LOG_HEIGHT = 40;
@@ -173,6 +174,10 @@ export default function AdminView() {
 
       {activeView === "företag" && (
         <CompaniesPanel token={token} onSessionExpired={handleSessionExpired} />
+      )}
+
+      {activeView === "kunskapsbas" && (
+        <KnowledgeBasePanel token={token} onSessionExpired={handleSessionExpired} />
       )}
 
       {activeView === "rapporter" && (

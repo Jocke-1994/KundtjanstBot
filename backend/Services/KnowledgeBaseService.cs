@@ -143,6 +143,62 @@ public class KnowledgeBaseService
         }
     }
 
+    public KbEntry AddManualEntry(int companyId, string category, string question, string answer)
+    {
+        var entry = new KbEntry { CompanyId = companyId, Category = category, Question = question, Answer = answer, Level = "B" };
+        using var db = _dbFactory.CreateDbContext();
+        db.KbEntries.Add(entry);
+        db.SaveChanges();
+        lock (_lock)
+        {
+            if (!_cache.ContainsKey(companyId)) _cache[companyId] = [];
+            _cache[companyId].Add(entry);
+        }
+        _logger.LogInformation("KB: manuell post skapad för CompanyId={CompanyId} — {Question}", companyId, question);
+        return entry;
+    }
+
+    public KbEntry? UpdateEntry(int id, int companyId, string category, string question, string answer)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entry = db.KbEntries.Find(id);
+        if (entry == null || entry.CompanyId != companyId) return null;
+
+        entry.Category = category;
+        entry.Question = question;
+        entry.Answer = answer;
+        db.SaveChanges();
+
+        lock (_lock)
+        {
+            if (_cache.TryGetValue(companyId, out var list))
+            {
+                var idx = list.FindIndex(e => e.Id == id);
+                if (idx >= 0) list[idx] = entry;
+            }
+        }
+        _logger.LogInformation("KB: post {Id} uppdaterad för CompanyId={CompanyId}", id, companyId);
+        return entry;
+    }
+
+    public bool DeleteEntry(int id, int companyId)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entry = db.KbEntries.Find(id);
+        if (entry == null || entry.CompanyId != companyId) return false;
+
+        db.KbEntries.Remove(entry);
+        db.SaveChanges();
+
+        lock (_lock)
+        {
+            if (_cache.TryGetValue(companyId, out var list))
+                list.RemoveAll(e => e.Id == id);
+        }
+        _logger.LogInformation("KB: post {Id} borttagen för CompanyId={CompanyId}", id, companyId);
+        return true;
+    }
+
     private static string Normalize(string s) =>
         Regex.Replace(s.ToLowerInvariant().Trim(), @"[^\wåäö\s]", " ").Trim();
 
