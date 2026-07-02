@@ -1,5 +1,18 @@
 # Session History
 
+## 2026-07-02 (session 19)
+- /verify: main uppdaterad med feat: välkomstmeddelande vid chattstart (PR #183, Closes #182)
+  - Verifierat i webbläsare lokalt: hälsningen "Hej! Jag är Lumios virtuella assistent. Vad kan jag
+    hjälpa dig med?" visas på `/` och på `/chat/1`, hämtas dynamiskt via PublicChatView →
+    GET /api/public/{companyId}/config
+  - Verifierat att hälsningen inte skickas som konversationshistorik: POST /api/chat gav 200 OK på
+    första riktiga frågan (inget 400-fel från Claude)
+  - Städade tre lokala branches som redan var mergade men aldrig borttagna:
+    feat/chat-welcome-message (PR #183), fix/mobile-send-button-overflow (PR #181),
+    fix/remove-widget-from-app-pages (PR #179)
+  - OBS: backend/appsettings.Development.json pekar mot produktions-DATABASE_URL på Railway,
+    inte en lokal databas — dev och prod delar alltså data
+
 ## 2026-06-15 (session 1)
 - Skapade och granskade TELENOR_BOT_CLAUDE.md — projektblueprint för Telenor-boten
 - Lade till rate limiting, sliding window för konversationshantering, health check och utökad cache-strategi i TELENOR_BOT_CLAUDE.md
