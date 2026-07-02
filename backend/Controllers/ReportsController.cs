@@ -95,7 +95,7 @@ public class ReportsController : ControllerBase
         var rangeEnd   = toDate ?? DateTime.UtcNow.Date;
         var dayCount   = Math.Max(0, (rangeEnd - rangeStart).Days) + 1;
         var daily = Enumerable.Range(0, dayCount)
-            .Select(i => rangeStart.AddDays(i))
+            .Select(i => rangeEnd.AddDays(-i))
             .Select(date => new
             {
                 Date  = date.ToString("yyyy-MM-dd"),
