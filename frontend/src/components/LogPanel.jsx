@@ -101,6 +101,15 @@ export default function LogPanel({ refreshTrigger, token, onSessionExpired }) {
                             <span className="log-detail-label">Svar</span>
                             <p className="log-detail-text">{log.answer}</p>
                           </div>
+                          {log.feedback && (
+                            <div className="log-detail-block">
+                              <span className="log-detail-label">Feedback</span>
+                              <p className="log-detail-text">
+                                {log.feedback.isPositive ? "👍 Positiv" : "👎 Negativ"}
+                                {log.feedback.comment && ` — "${log.feedback.comment}"`}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
