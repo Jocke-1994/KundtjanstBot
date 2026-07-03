@@ -171,6 +171,46 @@ public class ReportsController : ControllerBase
         return Ok(new { Date = date, Conversations = conversations });
     }
 
+    [HttpGet("{companyId:int}/feedbacks")]
+    public async Task<IActionResult> GetFeedbacks(
+        int companyId,
+        [FromQuery] string? from,
+        [FromQuery] string? to,
+        [FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        DateTime? fromDate = TryParseDate(from, out var f) ? f.Date : null;
+        DateTime? toDate   = TryParseDate(to, out var t) ? t.Date : null;
+
+        using var db = _dbFactory.CreateDbContext();
+        var company = await db.Companies.FindAsync(companyId);
+        if (company == null)
+            return NotFound(new { error = "Företag hittades inte." });
+
+        var query = db.Feedbacks
+            .Include(f => f.ConversationLog)
+            .Where(f => f.CompanyId == companyId);
+
+        if (fromDate.HasValue) query = query.Where(f => f.CreatedAt.Date >= fromDate.Value);
+        if (toDate.HasValue)   query = query.Where(f => f.CreatedAt.Date <= toDate.Value);
+
+        var feedbacks = await query
+            .OrderByDescending(f => f.CreatedAt)
+            .Select(f => new
+            {
+                f.IsPositive,
+                f.Comment,
+                f.CreatedAt,
+                Question = f.ConversationLog.Question,
+                Answer   = f.ConversationLog.Answer,
+            })
+            .ToListAsync();
+
+        return Ok(new { Feedbacks = feedbacks });
+    }
+
     [HttpGet("{companyId:int}/question")]
     public async Task<IActionResult> GetByCompanyAndQuestion(
         int companyId,

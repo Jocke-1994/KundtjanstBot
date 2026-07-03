@@ -3,6 +3,10 @@ import { useState, useEffect } from "react";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
 
+function truncate(str, n) {
+  return str.length > n ? str.slice(0, n) + "…" : str;
+}
+
 function formatTime(iso) {
   return new Date(iso).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
@@ -186,12 +190,45 @@ function TopQuestionRow({ companyId, token, question, count, fromDate, toDate })
   );
 }
 
+function FeedbackListRow({ isPositive, question, answer, comment, createdAt }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className={`reports-top-question${open ? " log-row--open" : ""}`} onClick={() => setOpen(o => !o)}>
+      <div className="reports-top-question-header">
+        <span className="reports-question-text">
+          {isPositive ? "👍" : "👎"} {truncate(question, 55)}
+        </span>
+        <span className="reports-question-count">{new Date(createdAt).toLocaleDateString("sv-SE")}</span>
+      </div>
+      {open && (
+        <div className="log-detail">
+          <div className="log-detail-block">
+            <span className="log-detail-label">Fråga</span>
+            <p className="log-detail-text">{question}</p>
+          </div>
+          <div className="log-detail-block">
+            <span className="log-detail-label">Svar</span>
+            <p className="log-detail-text">{answer}</p>
+          </div>
+          {comment && (
+            <div className="log-detail-block">
+              <span className="log-detail-label">Kommentar</span>
+              <p className="log-detail-text">{comment}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
 function TenantView({ companyId, companyName, token, onBack, onSessionExpired }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [feedbackList, setFeedbackList] = useState(null);
 
   useEffect(() => {
     setError(false);
@@ -211,6 +248,13 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
       .then(d => { if (d) setData(d); })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
+
+    fetch(`${API_URL}/api/admin/reports/${companyId}/feedbacks${qs ? `?${qs}` : ""}`, {
+      headers: { "X-Admin-Token": token },
+    })
+      .then(res => (res.ok ? res.json() : null))
+      .then(d => { if (d) setFeedbackList(d.feedbacks ?? []); })
+      .catch(() => {});
   }, [companyId, fromDate, toDate]);
 
   const hasFilter = Boolean(fromDate || toDate);
@@ -298,17 +342,20 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
               </div>
             </div>
 
-            {fb && fb.negativeComments.length > 0 && (
+            {feedbackList && feedbackList.length > 0 && (
               <div className="reports-section">
-                <h3 className="reports-section-title">Negativ feedback med kommentarer</h3>
-                <ul className="reports-feedback-list">
-                  {fb.negativeComments.map((c, i) => (
-                    <li key={i} className="reports-feedback-item">
-                      <span className="reports-feedback-comment">{c.comment}</span>
-                      <span className="reports-feedback-date">{new Date(c.createdAt).toLocaleDateString("sv-SE")}</span>
-                    </li>
+                <h3 className="reports-section-title">Feedback ({feedbackList.length})</h3>
+                <ol className="reports-top-questions">
+                  {feedbackList.map((f, i) => (
+                    <FeedbackListRow key={i} {...f} />
                   ))}
-                </ul>
+                </ol>
+              </div>
+            )}
+            {feedbackList && feedbackList.length === 0 && (
+              <div className="reports-section">
+                <h3 className="reports-section-title">Feedback</h3>
+                <p className="reports-empty">Ingen feedback än.</p>
               </div>
             )}
           </>
