@@ -1,5 +1,18 @@
 # Session History
 
+## 2026-07-03 (session 23 forts.)
+- feat: feedbacklista med fråga och svar i rapportvyn (PR #202, Closes #201)
+  - Ny endpoint GET /api/admin/reports/{companyId}/feedbacks — returnerar all feedback
+    (positiv + negativ) med tillhörande fråga och svar via Include mot ConversationLog,
+    stödjer datum-filter (from/to) precis som övriga rapport-endpoints
+  - ReportsPanel: feedbacklista med expanderbara rader ersätter gamla
+    "Negativ feedback med kommentarer"-sektionen
+  - Varje rad visar tumme-ikon + trunkerad fråga + datum; expanderad rad visar
+    full fråga, svar och eventuell kommentar
+  - Verifierat: POST /api/feedback (negativ med kommentar, logId 22) → 200 OK;
+    feedbacklista-endpointen deployad men kräver admin-token för manuell verifiering
+    i webbläsaren
+
 ## 2026-07-03 (session 23)
 - fix: tokens in/ut visade alltid 0 i rapporter (PR #199, Closes #197)
   - Rotorsak: ClaudeApiResponse.Usage hade PascalCase-propertyn (InputTokens/OutputTokens)

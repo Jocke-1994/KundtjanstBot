@@ -35,6 +35,11 @@
 - [x] Statistik/feedback-vy i admin (PR #158, Closes #125)
 - [x] Rensa gamla KB-poster per tenant (DELETE endpoint) (PR #159, Closes #159)
 
+### Fas 6.5 — Feedbackförbättringar och bugfixar (session 23)
+- [x] fix: tokens in/ut visade alltid 0 i rapporter (PR #199, Closes #197)
+- [x] feat: visa feedback per konversation i logg-panelen (PR #200, Closes #198)
+- [x] feat: feedbacklista med fråga och svar i rapportvyn (PR #202, Closes #201)
+
 ### Fas 6 — Onboarding och hostad chattsida
 Mål: gör det möjligt att sälja till kunder oavsett om de har en utvecklare eller inte.
 Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embedden (chat.js, finns sen tidigare) blir en uppgradering för kunder med utvecklare, med installationsguider (#164) som sänker tröskeln ytterligare.
