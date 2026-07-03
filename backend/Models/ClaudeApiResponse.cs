@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Backend.Models;
 
 public class ClaudeApiResponse
@@ -14,6 +16,9 @@ public class ContentBlock
 
 public class Usage
 {
+    [JsonPropertyName("input_tokens")]
     public int InputTokens { get; set; }
+
+    [JsonPropertyName("output_tokens")]
     public int OutputTokens { get; set; }
 }
