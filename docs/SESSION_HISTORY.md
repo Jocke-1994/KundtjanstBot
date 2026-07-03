@@ -1,5 +1,21 @@
 # Session History
 
+## 2026-07-03 (session 23)
+- fix: tokens in/ut visade alltid 0 i rapporter (PR #199, Closes #197)
+  - Rotorsak: ClaudeApiResponse.Usage hade PascalCase-propertyn (InputTokens/OutputTokens)
+    men Claude API svarar med snake_case (input_tokens/output_tokens).
+    PropertyNameCaseInsensitive hanterar bara versalskillnader, inte understräck —
+    deserialiseringen misslyckades tyst och tokens sparades alltid som 0 i databasen.
+  - Fix: lade till [JsonPropertyName] på Usage-klassen i backend/Models/ClaudeApiResponse.cs
+  - Verifierat mot produktion: POST /api/chat returnerade tokensIn: 3177, tokensOut: 80
+
+- feat: visa feedback per konversation i logg-panelen (PR #200, Closes #198)
+  - GET /api/log inkluderar nu feedback-status (isPositive, comment) per logg-post
+    via join mot Feedbacks-tabellen i LogController.cs
+  - LogPanel.jsx visar 👍/👎 och eventuell kommentar i expanderad rad
+  - Verifierat mot produktion: POST /api/feedback (positiv + negativ med kommentar) → 200 OK
+  - OBS: logg-vyn i admin (feedback i expanderad rad) verifieras manuellt i webbläsaren
+
 ## 2026-07-03 (session 22)
 - feat: fritt datumfilter och expanderbara Topp 10-frågor i Rapporter (PR #196, Closes #195)
   - ReportsController.GetByCompany tar emot valfria query-params from/to (yyyy-MM-dd),
