@@ -58,6 +58,8 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] Per-tenant hälsningstext och callout i chattbubblan (issue #207)
 - [ ] Epic: publik självbetjänings-signup för nya kunder (issue #209) — visionen bakom Fas 6, wizardern är prototypen
 - [ ] Tidsbegränsad giltighet på KB-poster — kampanj / gäller-från / upphör-från (issue #212)
+- [ ] CORS-policy hårdkodar *.vercel.app — göra origins konfigurerbara innan egen domän sätts upp (issue #214)
+- [ ] Regenerera API-nyckel per företag (issue #215)
 
 ### Beroenden
 ```
