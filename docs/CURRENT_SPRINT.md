@@ -56,6 +56,7 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] Admin-dashboard som PWA (issue #205)
 - [ ] Notiser: dagssammanfattning och missade svar (issue #206)
 - [ ] Per-tenant hälsningstext och callout i chattbubblan (issue #207)
+- [ ] Epic: publik självbetjänings-signup för nya kunder (issue #209) — visionen bakom Fas 6, wizardern är prototypen
 
 ### Beroenden
 ```
