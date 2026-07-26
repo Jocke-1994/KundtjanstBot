@@ -24,6 +24,17 @@
   sök), #207 (per-tenant hälsningstext), #209 (epic: publik självbetjänings-signup), #210
   (wizard-polish, ingår i PR #211), #212 (tidsbegränsad giltighet på KB-poster)
 
+## 2026-07-27 (session 24 forts.)
+- feat: genväg till kunskapsbasen från företagsraden (PR #217, Closes #216)
+  - Ny knapp "Kunskapsbas →" på varje företagsrad i CompaniesPanel.jsx
+  - AdminView.jsx håller en `kbFocusCompany`-state som sätts av genvägen och nollställs vid
+    vanlig menynavigering (`handleNavigate`), så Kunskapsbas-vyn hoppar direkt till rätt
+    tenant via genvägen men visar GlobalView vid manuell navigering
+  - KnowledgeBasePanel.jsx tar emot en valfri `initialTenant`-prop
+  - Diskuterat samtidigt: CORS hårdkodar `*.vercel.app` (#214, inte akut — ingen domän vald
+    än), regenerera API-nyckel (#215, scenarion: tappad nyckel / felklick vid skapande),
+    betalning/fakturering avvaktar tills #209 är aktuellt
+
 ## 2026-07-03 (session 23 forts.)
 - feat: feedbacklista med fråga och svar i rapportvyn (PR #202, Closes #201)
   - Ny endpoint GET /api/admin/reports/{companyId}/feedbacks — returnerar all feedback
