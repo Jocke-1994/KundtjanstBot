@@ -57,6 +57,7 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] Notiser: dagssammanfattning och missade svar (issue #206)
 - [ ] Per-tenant hälsningstext och callout i chattbubblan (issue #207)
 - [ ] Epic: publik självbetjänings-signup för nya kunder (issue #209) — visionen bakom Fas 6, wizardern är prototypen
+- [ ] Tidsbegränsad giltighet på KB-poster — kampanj / gäller-från / upphör-från (issue #212)
 
 ### Beroenden
 ```
