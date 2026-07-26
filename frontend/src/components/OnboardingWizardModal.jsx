@@ -35,14 +35,14 @@ export default function OnboardingWizardModal({ token, onClose, onFinished, onSe
   const [form, setForm] = useState({ name: "", website: "", pricingPlan: "" });
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedField, setCopiedField] = useState(null); // "link" | "embed" | null
 
   const busy = step === "creating" || step === "scraping";
 
-  function copyKey(key) {
-    navigator.clipboard.writeText(key).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+  function copyField(field, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
     });
   }
 
@@ -105,6 +105,11 @@ export default function OnboardingWizardModal({ token, onClose, onFinished, onSe
   function handleOverlayClick() {
     if (!busy) onClose();
   }
+
+  const chatLink = result ? `${window.location.origin}/chat/${result.company.id}` : "";
+  const embedSnippet = result
+    ? `<script src="${API_URL}/chat.js" data-api-key="${result.company.apiKey}"></script>`
+    : "";
 
   return (
     <div className="wizard-overlay" onClick={handleOverlayClick}>
@@ -184,14 +189,29 @@ export default function OnboardingWizardModal({ token, onClose, onFinished, onSe
           <div className="wizard-done">
             <h2 className="wizard-title">✓ {result.company.name} skapat</h2>
 
-            <span className="wizard-label">API-nyckel</span>
-            <button
-              className={`company-key ${copied ? "company-key--copied" : ""}`}
-              onClick={() => copyKey(result.company.apiKey)}
-              title="Klicka för att kopiera"
-            >
-              {copied ? "✓ Kopierad" : result.company.apiKey}
-            </button>
+            <div className="wizard-delivery-row">
+              <div className="wizard-delivery-col">
+                <span className="wizard-label">Chattlänk — för kunder utan utvecklare</span>
+                <button
+                  className={`company-key wizard-delivery-link ${copiedField === "link" ? "company-key--copied" : ""}`}
+                  onClick={() => copyField("link", chatLink)}
+                  title="Klicka för att kopiera"
+                >
+                  {copiedField === "link" ? "✓ Kopierad" : chatLink}
+                </button>
+              </div>
+
+              <div className="wizard-delivery-col">
+                <span className="wizard-label">Embedkod — för kunder med utvecklare</span>
+                <pre className="wizard-embed-code">{embedSnippet}</pre>
+                <button
+                  className={`company-btn ${copiedField === "embed" ? "company-btn--save" : ""}`}
+                  onClick={() => copyField("embed", embedSnippet)}
+                >
+                  {copiedField === "embed" ? "✓ Kopierad" : "Kopiera embedkod"}
+                </button>
+              </div>
+            </div>
 
             {result.kbCount != null && (
               <p className="wizard-status wizard-status--ok">
