@@ -17,6 +17,7 @@ export default function AdminView() {
   const [token, setToken] = useState(() => localStorage.getItem("admin_token") ?? "");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeView, setActiveView] = useState("chatt");
+  const [kbFocusCompany, setKbFocusCompany] = useState(null);
   const [events, setEvents] = useState([]);
   const [pendingAnswer, setPendingAnswer] = useState(null);
   const [kbRefresh, setKbRefresh] = useState(0);
@@ -126,6 +127,16 @@ export default function AdminView() {
     setToken("");
   }, []);
 
+  const handleNavigate = useCallback((view) => {
+    setKbFocusCompany(null);
+    setActiveView(view);
+  }, []);
+
+  const openKbForCompany = useCallback((id, name) => {
+    setKbFocusCompany({ id, name });
+    setActiveView("kunskapsbas");
+  }, []);
+
   if (!token) {
     return <AdminPinModal onSuccess={setToken} />;
   }
@@ -136,7 +147,7 @@ export default function AdminView() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         activeView={activeView}
-        onNavigate={setActiveView}
+        onNavigate={handleNavigate}
       />
 
       <div className="admin-bar">
@@ -173,11 +184,11 @@ export default function AdminView() {
       )}
 
       {activeView === "företag" && (
-        <CompaniesPanel token={token} onSessionExpired={handleSessionExpired} />
+        <CompaniesPanel token={token} onSessionExpired={handleSessionExpired} onOpenKb={openKbForCompany} />
       )}
 
       {activeView === "kunskapsbas" && (
-        <KnowledgeBasePanel token={token} onSessionExpired={handleSessionExpired} />
+        <KnowledgeBasePanel token={token} onSessionExpired={handleSessionExpired} initialTenant={kbFocusCompany} />
       )}
 
       {activeView === "rapporter" && (
