@@ -1,5 +1,29 @@
 # Session History
 
+## 2026-07-26 (session 24)
+- feat: onboarding-wizard i admin — modal (PR #208, Closes #162; uppföljning PR #211)
+  - Ny `OnboardingWizardModal.jsx` ersätter det gamla inline "Skapa nytt företag"-formuläret
+    i `CompaniesPanel.jsx`
+  - Flöde: Namn/Hemsida/Prisplan → `POST /api/admin/companies` → auto-scrapar hemsidan
+    (`POST /api/admin/kb/scrape/{id}`) om URL angavs → visar resultat
+  - PR #211 (uppföljning efter live-test): hemsida-placeholder bytt från support-URL till
+    ren domän (fältet lagras som `Website`, inte en scrape-hint); prisplan bytt från fritt
+    textfält till tre klickbara nivåkort (Bas/Standard/Premium) med mock-funktionsmatris
+    — riktigt innehåll är inte beslutat, se #204
+  - Verifierat lokalt av Joakim (utan hemsida ifylld) — fungerade
+
+- feat: wizard visar chattlänk och embedkod efter skapande (PR #213, Closes #163)
+  - Done-steget visar nu hostad chattlänk (`{origin}/chat/{id}`) och embedkod
+    (`<script src="{API_URL}/chat.js" data-api-key="...">`) sida vid sida, båda kopierbara
+  - Ersatte den tidigare fristående API-nyckel-raden — nyckeln finns redan inbakad i embedkoden
+  - OBS: ej manuellt testat lokalt innan merge (medvetet val — lokal körning skriver ändå
+    till produktionsdatabasen). Bör stickprovas i skarp drift vid tillfälle.
+
+- Backlogg loggad i `docs/CURRENT_SPRINT.md` efter diskussion under sessionen: #204
+  (AI-KB-utökning, uppdaterad med full spec — multi-URL, PDF-uppladdning, granskningslista,
+  sök), #207 (per-tenant hälsningstext), #209 (epic: publik självbetjänings-signup), #210
+  (wizard-polish, ingår i PR #211), #212 (tidsbegränsad giltighet på KB-poster)
+
 ## 2026-07-03 (session 23 forts.)
 - feat: feedbacklista med fråga och svar i rapportvyn (PR #202, Closes #201)
   - Ny endpoint GET /api/admin/reports/{companyId}/feedbacks — returnerar all feedback

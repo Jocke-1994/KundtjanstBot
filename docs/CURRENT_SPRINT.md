@@ -46,8 +46,8 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 
 - [x] Hemsida- och prisplan-fält på Company-modellen (issue #160)
 - [x] Hostad chattsida per tenant, `/chat/:companyId` (issue #161)
-- [ ] Onboarding-wizard i admin — modal (issue #162)
-- [ ] Wizard visar chattlänk + embedkod efter skapande (issue #163)
+- [x] Onboarding-wizard i admin — modal (issue #162, PR #208, uppföljning #211)
+- [x] Wizard visar chattlänk + embedkod efter skapande (issue #163, PR #213)
 
 ### Framtida funktioner (parkerade)
 - [ ] Realtidsintegration mot samhällsinformation-appen (issue #203)
