@@ -1430,6 +1430,40 @@ body {
   color: #aaa;
 }
 
+.wizard-delivery-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+
+.wizard-delivery-col {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wizard-delivery-link {
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-all;
+  text-align: left;
+}
+
+.wizard-embed-code {
+  background: #1a1a2e;
+  color: #e2e8f0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: monospace;
+}
+
 /* ── Rapportpanel ── */
 
 .reports-panel {
