@@ -1007,6 +1007,12 @@ body {
   flex-shrink: 0;
 }
 
+.companies-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .companies-count {
   font-size: 0.75rem;
   color: #888;
@@ -1297,6 +1303,83 @@ body {
 .company-create-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ── Onboarding-wizard (modal) ── */
+
+.wizard-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.wizard-modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 28px 32px;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22);
+}
+
+.wizard-modal form,
+.wizard-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wizard-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 6px;
+}
+
+.wizard-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #555;
+  margin-top: 6px;
+}
+
+.wizard-hint {
+  font-size: 0.75rem;
+  color: #888;
+  margin: -2px 0 2px;
+}
+
+.wizard-error {
+  font-size: 0.8rem;
+  color: #c62828;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wizard-status {
+  font-size: 0.88rem;
+  padding: 12px 0;
+}
+
+.wizard-status--loading {
+  color: #555;
+}
+
+.wizard-status--ok {
+  color: #2e7d32;
+}
+
+.wizard-status--error {
+  color: #c62828;
 }
 
 /* ── Rapportpanel ── */

@@ -55,6 +55,7 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] AI-assisterad utökning av kunskapsbanken — fler QA per körning + granskningssteg (issue #204)
 - [ ] Admin-dashboard som PWA (issue #205)
 - [ ] Notiser: dagssammanfattning och missade svar (issue #206)
+- [ ] Per-tenant hälsningstext och callout i chattbubblan (issue #207)
 
 ### Beroenden
 ```

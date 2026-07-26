@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import OnboardingWizardModal from "./OnboardingWizardModal";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
@@ -12,9 +13,7 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
   const [editNames, setEditNames] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
-  const [form, setForm] = useState({ name: "", systemPrompt: "" });
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState("");
+  const [showWizard, setShowWizard] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [kbOpenId, setKbOpenId] = useState(null);
   const [importingId, setImportingId] = useState(null);
@@ -87,27 +86,6 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
       alert(err.error || "Kunde inte ta bort företaget.");
     }
     setDeletingId(null);
-  }
-
-  async function createCompany(e) {
-    e.preventDefault();
-    setCreateError("");
-    if (!form.name.trim()) { setCreateError("Namn krävs."); return; }
-    setCreating(true);
-    const res = await fetch(`${API_URL}/api/admin/companies`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Token": token },
-      body: JSON.stringify({ name: form.name, systemPrompt: form.systemPrompt }),
-    });
-    if (res.status === 401) { onSessionExpired(); return; }
-    if (res.ok) {
-      const created = await res.json();
-      setCompanies(prev => [...prev, created]);
-      setForm({ name: "", systemPrompt: "" });
-    } else {
-      setCreateError("Kunde inte skapa företag.");
-    }
-    setCreating(false);
   }
 
   function copyKey(key, id) {
@@ -212,8 +190,22 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
     <div className="companies-panel">
       <div className="companies-header">
         <span className="panel-title">Företag</span>
-        <span className="companies-count">{companies.length} tenant{companies.length !== 1 ? "s" : ""}</span>
+        <div className="companies-header-actions">
+          <span className="companies-count">{companies.length} tenant{companies.length !== 1 ? "s" : ""}</span>
+          <button className="company-btn company-btn--save" onClick={() => setShowWizard(true)}>
+            + Nytt företag
+          </button>
+        </div>
       </div>
+
+      {showWizard && (
+        <OnboardingWizardModal
+          token={token}
+          onSessionExpired={onSessionExpired}
+          onFinished={fetchCompanies}
+          onClose={() => setShowWizard(false)}
+        />
+      )}
 
       <div className="companies-list">
         {companies.length === 0 && (
@@ -430,28 +422,6 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
           </div>
         ))}
       </div>
-
-      <form className="company-create" onSubmit={createCompany}>
-        <h3 className="company-create-title">Skapa nytt företag</h3>
-        {createError && <p className="company-create-error">{createError}</p>}
-        <input
-          className="company-create-input"
-          type="text"
-          placeholder="Företagsnamn"
-          value={form.name}
-          onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-        />
-        <textarea
-          className="company-create-textarea"
-          placeholder="Systemprompt (valfritt)"
-          value={form.systemPrompt}
-          onChange={e => setForm(f => ({ ...f, systemPrompt: e.target.value }))}
-          rows={4}
-        />
-        <button className="company-create-btn" type="submit" disabled={creating}>
-          {creating ? "Skapar..." : "+ Skapa företag"}
-        </button>
-      </form>
     </div>
   );
 }
