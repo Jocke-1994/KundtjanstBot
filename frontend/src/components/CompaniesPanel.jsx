@@ -3,7 +3,7 @@ import OnboardingWizardModal from "./OnboardingWizardModal";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
-export default function CompaniesPanel({ token, onSessionExpired }) {
+export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -260,6 +260,13 @@ export default function CompaniesPanel({ token, onSessionExpired }) {
                   onClick={() => setKbOpenId(kbOpenId === c.id ? null : c.id)}
                 >
                   Importera KB
+                </button>
+                <button
+                  className="company-btn"
+                  onClick={() => onOpenKb(c.id, c.name)}
+                  title="Gå till kunskapsbasen för detta företag"
+                >
+                  Kunskapsbas →
                 </button>
                 <button
                   className={`company-btn company-btn--scrape ${scrapeOpenId === c.id ? "company-btn--edit-active" : ""}`}

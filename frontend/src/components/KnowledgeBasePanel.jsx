@@ -240,10 +240,10 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
   );
 }
 
-export default function KnowledgeBasePanel({ token, onSessionExpired }) {
+export default function KnowledgeBasePanel({ token, onSessionExpired, initialTenant }) {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedTenant, setSelectedTenant] = useState(null);
+  const [selectedTenant, setSelectedTenant] = useState(initialTenant ?? null);
 
   useEffect(() => {
     fetch(`${API_URL}/api/admin/companies`, { headers: { "X-Admin-Token": token } })
