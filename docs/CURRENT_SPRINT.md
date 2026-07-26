@@ -52,6 +52,9 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 ### Framtida funktioner (parkerade)
 - [ ] Realtidsintegration mot samhällsinformation-appen (issue #203)
 - [ ] Installationsguide per plattform: WordPress, Wix, Squarespace (issue #164)
+- [ ] AI-assisterad utökning av kunskapsbanken — fler QA per körning + granskningssteg (issue #204)
+- [ ] Admin-dashboard som PWA (issue #205)
+- [ ] Notiser: dagssammanfattning och missade svar (issue #206)
 
 ### Beroenden
 ```
