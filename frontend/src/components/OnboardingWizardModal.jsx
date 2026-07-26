@@ -2,6 +2,34 @@ import { useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
+// Mock-nivåer — innehållet är preliminärt och kan ändras när riktiga planer är beslutade.
+const PRICING_TIERS = [
+  {
+    name: "Bas",
+    kb: "Upp till 50 KB-frågor",
+    conversations: "200 konversationer/mån",
+    logo: false,
+    scrape: false,
+    prioritySupport: false,
+  },
+  {
+    name: "Standard",
+    kb: "Upp till 300 KB-frågor",
+    conversations: "1 000 konversationer/mån",
+    logo: true,
+    scrape: true,
+    prioritySupport: false,
+  },
+  {
+    name: "Premium",
+    kb: "Obegränsat antal KB-frågor",
+    conversations: "Obegränsat antal konversationer",
+    logo: true,
+    scrape: true,
+    prioritySupport: true,
+  },
+];
+
 export default function OnboardingWizardModal({ token, onClose, onFinished, onSessionExpired }) {
   const [step, setStep] = useState("form"); // form | creating | scraping | done
   const [form, setForm] = useState({ name: "", website: "", pricingPlan: "" });
@@ -100,20 +128,40 @@ export default function OnboardingWizardModal({ token, onClose, onFinished, onSe
             <input
               className="company-create-input"
               type="url"
-              placeholder="https://foretaget.se/support"
+              placeholder="https://foretaget.se"
               value={form.website}
               onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
             />
-            <p className="wizard-hint">Om angiven läses sidan automatiskt in som startkunskap.</p>
+            <p className="wizard-hint">Läses automatiskt in som startkunskap — en support- eller FAQ-sida ger bäst resultat.</p>
 
             <label className="wizard-label">Prisplan (valfritt)</label>
-            <input
-              className="company-create-input"
-              type="text"
-              placeholder="T.ex. Bas, Standard, Premium"
-              value={form.pricingPlan}
-              onChange={(e) => setForm((f) => ({ ...f, pricingPlan: e.target.value }))}
-            />
+            <p className="wizard-hint">Preliminärt innehåll — ändras när riktiga nivåer är beslutade.</p>
+            <div className="wizard-tier-picker">
+              {PRICING_TIERS.map((tier) => {
+                const selected = form.pricingPlan === tier.name;
+                return (
+                  <button
+                    key={tier.name}
+                    type="button"
+                    className={`wizard-tier-card ${selected ? "wizard-tier-card--selected" : ""}`}
+                    onClick={() => setForm((f) => ({ ...f, pricingPlan: selected ? "" : tier.name }))}
+                  >
+                    <span className="wizard-tier-name">{tier.name}</span>
+                    <span className="wizard-tier-feature">{tier.kb}</span>
+                    <span className="wizard-tier-feature">{tier.conversations}</span>
+                    <span className={`wizard-tier-feature ${tier.logo ? "" : "wizard-tier-feature--no"}`}>
+                      {tier.logo ? "✓" : "✕"} Egen logotyp
+                    </span>
+                    <span className={`wizard-tier-feature ${tier.scrape ? "" : "wizard-tier-feature--no"}`}>
+                      {tier.scrape ? "✓" : "✕"} AI-scrapning
+                    </span>
+                    <span className={`wizard-tier-feature ${tier.prioritySupport ? "" : "wizard-tier-feature--no"}`}>
+                      {tier.prioritySupport ? "✓" : "✕"} Prioriterad support
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
             <div className="wizard-actions">
               <button type="button" className="company-btn" onClick={onClose}>Avbryt</button>
