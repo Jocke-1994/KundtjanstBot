@@ -25,6 +25,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options => options.UseNpgsql(
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ClaudeService>();
+builder.Services.AddHttpClient<EscalationService>();
 builder.Services.AddHttpClient("scraper", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(15);
@@ -58,6 +59,25 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             });
     });
+
+    // Striktare gräns för eskalering till supportinkorg — förhindrar att en
+    // spammad chattsession skapar massvis av riktiga supportärenden
+    options.AddPolicy("escalation", httpContext =>
+    {
+        var companyId = httpContext.Items.TryGetValue("CompanyId", out var id)
+            ? id?.ToString() ?? "unknown"
+            : "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: companyId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            });
+    });
+
     options.RejectionStatusCode = 429;
 });
 

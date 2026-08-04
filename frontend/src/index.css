@@ -2095,3 +2095,64 @@ body {
   display: flex;
   gap: 6px;
 }
+
+.escalation-trigger {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.escalation-trigger:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.escalation-form {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.escalation-form-hint {
+  font-size: 12px;
+  opacity: 0.85;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.escalation-email-input {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+}
+
+.escalation-email-input:focus {
+  border-color: #fff;
+}
+
+.escalation-form-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.escalation-status {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.escalation-status--error {
+  color: #fecaca;
+}

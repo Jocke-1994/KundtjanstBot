@@ -35,13 +35,18 @@ public class InputValidationService
         if (input.Length > MaxInputLength)
             return false;
 
-        var lower = input.ToLower();
-        foreach (var pattern in BlockedPatterns)
-        {
-            if (lower.Contains(pattern))
-                return false;
-        }
+        return !ContainsBlockedPattern(input);
+    }
 
-        return true;
+    // Samma mönstermatchning som IsSafe, men utan längdgränsen — den är satt
+    // för enskilda chattmeddelanden, inte hela konversationstranskript
+    // (t.ex. vid eskalering till support).
+    public bool ContainsBlockedPattern(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return true;
+
+        var lower = input.ToLower();
+        return BlockedPatterns.Any(pattern => lower.Contains(pattern));
     }
 }

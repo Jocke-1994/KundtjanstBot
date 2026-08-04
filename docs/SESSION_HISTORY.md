@@ -1,5 +1,34 @@
 # Session History
 
+## 2026-08-04 (session 25)
+- Joakim la till `docs/KUNDTJANSTBOT_INTEGRATION_SPEC.md` och `docs/KUNDTJANSTBOT_KUNSKAPSBAS.md`
+  — underlag från en Claude-instans i Samhällsinformation-repot (första riktiga live-kunden)
+  för att koppla boten mot deras supportinkorg. Bekräftad Railway-URL:
+  `samhallsinformation-production.up.railway.app`
+- Diskussion ledde till tre nya issues, brutna ur samma tråd: #218 (skicka eskalering med
+  kvalitetskontroll), #219 (hänvisa till KB, eskalera bara vid faktisk brist — beror på #218),
+  #220 (schemalagd KB-synk mot Samhällsinformations FAQ, bygger på befintlig scrape-funktion
+  #146/#147)
+- feat: skicka boteskalering till Samhällsinformations supportinkorg (PR #221, Closes #218)
+  - Nytt `SupportEscalationUrl`-fält per tenant på `Company` (samma mönster som `Website`)
+  - `EscalationService` + `EscalationController` (mirrorar `FeedbackController`), kräver
+    kontaktmejl, egen rate limit-policy (5/10 min per företag)
+  - `InputValidationService` fick en ny `ContainsBlockedPattern`-metod — `IsSafe`s
+    500-teckensgräns är tänkt för enskilda chattmeddelanden, inte hela konversationstranskript
+  - `CompanyController.GetConfig` exponerar bara `hasEscalation: bool`, aldrig URL:en, till klienten
+  - "Prata med support"-knapp i `Chat.jsx` — UX-justerad efter Joakims livetest: förtydligande
+    text om att hela konversationen skickas, och att e-post bara är för att kunna få svar
+    (fortsatt tekniskt obligatoriskt — Samhällsinformations eget API kräver det för anonyma ärenden)
+  - Verifierat end-to-end mot lokal mock-supportinkorg (lyckad sändning, tomt e-postfält,
+    blockerat innehåll, ej konfigurerad tenant, rate limit) + manuellt av Joakim i webbläsaren
+  - `tests/run-tests.ps1` failar fortfarande på grund av det sedan tidigare öppna, orelaterade
+    felet i #191 (saknar X-Api-Key) — inte adresserat i den här sessionen
+- Filer ändrade: backend/Models/Company.cs, Services/EscalationService.cs (ny),
+  Services/InputValidationService.cs, Controllers/EscalationController.cs (ny),
+  Controllers/CompanyController.cs, Controllers/AdminController.cs, Program.cs,
+  Migrations/20260804132004_AddCompanySupportEscalationUrl, frontend/src/components/Chat.jsx,
+  CompaniesPanel.jsx, index.css, views/PublicChatView.jsx
+
 ## 2026-07-26 (session 24)
 - feat: onboarding-wizard i admin — modal (PR #208, Closes #162; uppföljning PR #211)
   - Ny `OnboardingWizardModal.jsx` ersätter det gamla inline "Skapa nytt företag"-formuläret

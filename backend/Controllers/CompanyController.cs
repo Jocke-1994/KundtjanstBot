@@ -25,10 +25,10 @@ public class CompanyController : ControllerBase
         using var db = _dbFactory.CreateDbContext();
         var company = await db.Companies
             .Where(c => c.Id == companyId)
-            .Select(c => new { c.Name, c.LogoUrl })
+            .Select(c => new { c.Name, c.LogoUrl, c.SupportEscalationUrl })
             .FirstOrDefaultAsync();
 
         if (company == null) return NotFound();
-        return Ok(new { name = company.Name, logoUrl = company.LogoUrl });
+        return Ok(new { name = company.Name, logoUrl = company.LogoUrl, hasEscalation = !string.IsNullOrWhiteSpace(company.SupportEscalationUrl) });
     }
 }

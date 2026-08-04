@@ -11,6 +11,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
   const [editPrompts, setEditPrompts] = useState({});
   const [editLogos, setEditLogos] = useState({});
   const [editNames, setEditNames] = useState({});
+  const [editEscalationUrls, setEditEscalationUrls] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
   const [showWizard, setShowWizard] = useState(false);
@@ -61,7 +62,12 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
     const res = await fetch(`${API_URL}/api/admin/companies/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Admin-Token": token },
-      body: JSON.stringify({ name: editNames[id], systemPrompt: editPrompts[id], logoUrl: editLogos[id] ?? "" }),
+      body: JSON.stringify({
+        name: editNames[id],
+        systemPrompt: editPrompts[id],
+        logoUrl: editLogos[id] ?? "",
+        supportEscalationUrl: editEscalationUrls[id] ?? "",
+      }),
     });
     if (res.status === 401) { onSessionExpired(); return; }
     if (res.ok) {
@@ -180,6 +186,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
       setEditNames(prev => ({ ...prev, [company.id]: company.name }));
       setEditPrompts(prev => ({ ...prev, [company.id]: company.systemPrompt }));
       setEditLogos(prev => ({ ...prev, [company.id]: company.logoUrl ?? "" }));
+      setEditEscalationUrls(prev => ({ ...prev, [company.id]: company.supportEscalationUrl ?? "" }));
     }
   }
 
@@ -404,6 +411,17 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
                       />
                     )}
                   </div>
+                </div>
+                <div className="company-logo-row">
+                  <label className="company-logo-label">Supportinkorg-URL (eskalering)</label>
+                  <input
+                    className="company-logo-input"
+                    type="url"
+                    placeholder="https://kund.se/api/support/tickets"
+                    value={editEscalationUrls[c.id] ?? ""}
+                    onChange={e => setEditEscalationUrls(prev => ({ ...prev, [c.id]: e.target.value }))}
+                  />
+                  <p className="company-kb-hint">Om ifylld visas en "Prata med support"-knapp i chatten som skickar konversationen hit.</p>
                 </div>
                 <textarea
                   className="company-prompt-textarea"
