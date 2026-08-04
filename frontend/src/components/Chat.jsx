@@ -27,6 +27,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   const [escalationState, setEscalationState] = useState(null); // null | "form" | "sending" | { ticketNumber } | { error }
   const [escalationEmail, setEscalationEmail] = useState("");
   const bottomRef = useRef(null);
+  const headerRef = useRef(null);
 
   const handleTranscript = useCallback((text) => {
     setInput((prev) => prev ? `${prev} ${text}` : text);
@@ -48,6 +49,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
         source: pendingAnswer.source,
         suggestions: pendingAnswer.suggestions ?? [],
         logId: pendingAnswer.conversationLogId,
+        lowConfidence: pendingAnswer.lowConfidence,
       },
     ]);
     setLoading(false);
@@ -114,6 +116,11 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     setCommentDrafts((prev) => ({ ...prev, [msgIndex]: "" }));
   }
 
+  function openEscalationForm() {
+    setEscalationState("form");
+    headerRef.current?.scrollIntoView({ behavior: "smooth" });
+  }
+
   async function sendEscalation() {
     if (!escalationEmail.trim() || messages.length === 0) return;
     setEscalationState("sending");
@@ -136,7 +143,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
 
   return (
     <div className="chat-container">
-      <div className="chat-header">
+      <div className="chat-header" ref={headerRef}>
         <h1>{displayName}s kundtjänstbot</h1>
         {companyId ? (
           <p>Ställ din fråga så hjälper jag dig.</p>
@@ -147,7 +154,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
           </>
         )}
         {hasEscalation && !escalationState && messages.length > 0 && (
-          <button className="escalation-trigger" onClick={() => setEscalationState("form")}>
+          <button className="escalation-trigger" onClick={openEscalationForm}>
             Prata med support
           </button>
         )}
@@ -235,6 +242,14 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
                 {feedbackStates[i] === "done" && (
                   <span className="feedback-thanks">✓ Tack för din feedback!</span>
                 )}
+              </div>
+            )}
+            {m.role === "assistant" && m.lowConfidence && hasEscalation && !escalationState && (
+              <div className="escalation-nudge">
+                <span>Verkar jag inte kunna hjälpa dig fullt ut?</span>
+                <button className="escalation-nudge-btn" onClick={openEscalationForm}>
+                  Prata med support →
+                </button>
               </div>
             )}
           </div>

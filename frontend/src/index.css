@@ -2156,3 +2156,28 @@ body {
 .escalation-status--error {
   color: #fecaca;
 }
+
+.escalation-nudge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-left: 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.escalation-nudge-btn {
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #2563eb;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.escalation-nudge-btn:hover {
+  background: #f1f5f9;
+}

@@ -9,6 +9,7 @@ public class ChatResponse
     public int TokensOut { get; set; }
     public List<string> Suggestions { get; set; } = [];
     public int ConversationLogId { get; set; }
+    public bool LowConfidence { get; set; }
 }
 
-public record ClaudeResult(string Reply, int TokensIn, int TokensOut, long LatencyMs);
+public record ClaudeResult(string Reply, int TokensIn, int TokensOut, long LatencyMs, bool LowConfidence = false);
