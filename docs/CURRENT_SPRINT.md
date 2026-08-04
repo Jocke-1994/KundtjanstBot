@@ -60,7 +60,7 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] Tidsbegränsad giltighet på KB-poster — kampanj / gäller-från / upphör-från (issue #212)
 - [ ] CORS-policy hårdkodar *.vercel.app — göra origins konfigurerbara innan egen domän sätts upp (issue #214)
 - [ ] Regenerera API-nyckel per företag (issue #215)
-- [ ] Skicka boteskalering till Samhällsinformations supportinkorg, med kvalitetskontroll (issue #218)
+- [x] Skicka boteskalering till Samhällsinformations supportinkorg, med kvalitetskontroll (PR #221, Closes #218)
 - [ ] Hänvisa till KB vid eskalering, eskalera bara vid faktisk brist (issue #219, beror på #218)
 - [ ] Schemalagd omsynk av KB mot Samhällsinformations FAQ (issue #220)
 
