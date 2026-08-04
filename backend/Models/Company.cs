@@ -11,4 +11,5 @@ public class Company
     public string? LogoUrl { get; set; }
     public string? Website { get; set; }
     public string? PricingPlan { get; set; }
+    public string? SupportEscalationUrl { get; set; }
 }

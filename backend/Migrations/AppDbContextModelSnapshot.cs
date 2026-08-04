@@ -50,6 +50,9 @@ namespace backend.Migrations
                     b.Property<string>("PricingPlan")
                         .HasColumnType("text");
 
+                    b.Property<string>("SupportEscalationUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("SystemPrompt")
                         .IsRequired()
                         .HasColumnType("text");

@@ -50,6 +50,7 @@ export default function PublicChatView() {
       <Chat
         companyId={companyId}
         companyName={company.name}
+        hasEscalation={company.hasEscalation}
         onApiResponse={handleApiResponse}
         pendingAnswer={pendingAnswer}
         onAnswerConsumed={handleAnswerConsumed}

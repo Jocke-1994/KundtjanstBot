@@ -11,10 +11,11 @@ function msgClass(m) {
   return "assistant";
 }
 
-export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed, companyId, companyName }) {
+export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAnswerConsumed, companyId, companyName, hasEscalation }) {
   // Hostad chattsida (publikt läge): identifieras via companyId i URL:en istället för X-Api-Key
   const chatUrl = companyId ? `${API_URL}/api/public/${companyId}/chat` : `${API_URL}/api/chat`;
   const feedbackUrl = companyId ? `${API_URL}/api/public/${companyId}/feedback` : `${API_URL}/api/feedback`;
+  const escalationUrl = companyId ? `${API_URL}/api/public/${companyId}/escalation` : `${API_URL}/api/escalation`;
   const authHeaders = companyId ? {} : { "X-Api-Key": API_KEY };
   const displayName = companyName || "Lumio";
 
@@ -23,6 +24,8 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
   const [loading, setLoading] = useState(false);
   const [feedbackStates, setFeedbackStates] = useState({});
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [escalationState, setEscalationState] = useState(null); // null | "form" | "sending" | { ticketNumber } | { error }
+  const [escalationEmail, setEscalationEmail] = useState("");
   const bottomRef = useRef(null);
 
   const handleTranscript = useCallback((text) => {
@@ -111,6 +114,26 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     setCommentDrafts((prev) => ({ ...prev, [msgIndex]: "" }));
   }
 
+  async function sendEscalation() {
+    if (!escalationEmail.trim() || messages.length === 0) return;
+    setEscalationState("sending");
+    try {
+      const res = await fetch(escalationUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({ contactEmail: escalationEmail.trim(), messages }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setEscalationState({ ticketNumber: data.ticketNumber });
+      } else {
+        setEscalationState({ error: data.error || "Något gick fel, försök igen." });
+      }
+    } catch {
+      setEscalationState({ error: "Något gick fel, försök igen." });
+    }
+  }
+
   return (
     <div className="chat-container">
       <div className="chat-header">
@@ -122,6 +145,44 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
             <p>Fråga mig om nummerflyttning, roaming, avsluta abonnemang, spärra SIM eller kontaktuppgifter.</p>
             <p className="chat-header-disclaimer">OBS: Lumio är ett fiktivt telekomföretag skapat i utbildningssyfte. Boten kan ha fel — informationen kontrolleras och uppdateras regelbundet.</p>
           </>
+        )}
+        {hasEscalation && !escalationState && messages.length > 0 && (
+          <button className="escalation-trigger" onClick={() => setEscalationState("form")}>
+            Prata med support
+          </button>
+        )}
+        {escalationState === "form" && (
+          <div className="escalation-form">
+            <p className="escalation-form-hint">
+              Vi skickar den här konversationen till vår support. Vi kan bara svara dig om du lämnar en e-postadress.
+            </p>
+            <input
+              className="escalation-email-input"
+              type="email"
+              placeholder="Din e-postadress"
+              value={escalationEmail}
+              onChange={(e) => setEscalationEmail(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendEscalation()}
+              autoFocus
+            />
+            <div className="escalation-form-actions">
+              <button className="feedback-btn feedback-btn--submit" onClick={sendEscalation} disabled={!escalationEmail.trim()}>
+                Skicka till support
+              </button>
+              <button className="feedback-btn feedback-btn--cancel" onClick={() => setEscalationState(null)}>
+                Avbryt
+              </button>
+            </div>
+          </div>
+        )}
+        {escalationState === "sending" && <p className="escalation-status">Skickar...</p>}
+        {escalationState?.ticketNumber !== undefined && (
+          <p className="escalation-status escalation-status--ok">
+            ✓ Skickat till support{escalationState.ticketNumber ? ` (ärende #${escalationState.ticketNumber})` : ""}.
+          </p>
+        )}
+        {escalationState?.error && (
+          <p className="escalation-status escalation-status--error">{escalationState.error}</p>
         )}
       </div>
       <div className="chat-messages">
