@@ -26,6 +26,7 @@ export default function PublicChatView() {
       source: data.source ?? "blocked",
       suggestions: data.suggestions,
       conversationLogId: data.conversationLogId,
+      lowConfidence: data.lowConfidence,
     });
   }, []);
 

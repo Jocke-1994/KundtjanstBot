@@ -1,5 +1,25 @@
 # Session History
 
+## 2026-08-04 (session 25 forts.)
+- feat: hänvisa till KB och nudge vid osäkert AI-svar (PR #222, Closes #219)
+  - `ClaudeService.SendAsync` appendar en global instruktion till systemprompten:
+    avsluta svaret med en dold `[LOW_CONFIDENCE]`-markör om frågan är
+    företagsrelaterad men inte kan besvaras konkret (kontospecifikt, mänsklig
+    bedömning) — aldrig för helt orelaterade frågor. Markören strippas innan
+    svaret returneras, gäller alla tenants utan att röra deras SystemPrompt
+  - Diskuterat och avstämt under `/plan`: headerns "Prata med support"-knapp
+    (#218) förblir ALLTID synlig/oblockerad — göms eller spärras aldrig även
+    om boten "tror" den svarat rätt. Nudgen är ett tillägg ovanpå, inte en
+    ersättning, för att inte låsa ute besökare som faktiskt behöver en människa
+  - KB-svar får en kort hänvisning till "Vanliga frågor", men bara för tenants
+    med `SupportEscalationUrl` konfigurerad
+  - Ej manuellt testat mot riktiga Claude-anrop innan merge (medvetet val,
+    Joakim valde att hoppa över — samma avvägning som PR #213). Bör
+    stickprovas i skarp drift vid /verify
+- Filer ändrade: backend/Models/ChatResponse.cs, Services/ClaudeService.cs,
+  Controllers/ChatController.cs, frontend/src/components/Chat.jsx, index.css,
+  views/PublicChatView.jsx
+
 ## 2026-08-04 (session 25)
 - Joakim la till `docs/KUNDTJANSTBOT_INTEGRATION_SPEC.md` och `docs/KUNDTJANSTBOT_KUNSKAPSBAS.md`
   — underlag från en Claude-instans i Samhällsinformation-repot (första riktiga live-kunden)

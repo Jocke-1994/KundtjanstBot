@@ -69,6 +69,9 @@ public class ChatController : ControllerBase
         if (entry != null)
         {
             _logger.LogInformation("KB-träff för fråga: {Message}", request.Message);
+            var kbReply = company.SupportEscalationUrl != null
+                ? entry.Answer + "\n\nDet här svaret finns också under Vanliga frågor."
+                : entry.Answer;
             var kbId = _logService.Add(new ConversationLog
             {
                 CompanyId = companyId,
@@ -77,7 +80,7 @@ public class ChatController : ControllerBase
                 Answer    = entry.Answer,
                 Source    = "kb",
             });
-            return Ok(new ChatResponse { Reply = entry.Answer, Source = "kb", ConversationLogId = kbId });
+            return Ok(new ChatResponse { Reply = kbReply, Source = "kb", ConversationLogId = kbId });
         }
 
         var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt);
@@ -104,6 +107,7 @@ public class ChatController : ControllerBase
             TokensOut          = result.TokensOut,
             Suggestions        = _kb.GetSuggestions(request.Message, companyId),
             ConversationLogId  = aiId,
+            LowConfidence      = result.LowConfidence,
         });
     }
 }

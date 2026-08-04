@@ -6,6 +6,15 @@ namespace Backend.Services;
 
 public class ClaudeService
 {
+    private const string LowConfidenceMarker = "[LOW_CONFIDENCE]";
+
+    private const string LowConfidenceInstruction =
+        "Om frågan handlar om företagets tjänster men du inte kan ge ett konkret, " +
+        "hjälpsamt svar — t.ex. den kräver kontospecifik information eller mänsklig " +
+        "bedömning — avsluta ditt svar med exakt \"" + LowConfidenceMarker + "\" på en " +
+        "egen rad. Använd ALDRIG markören om frågan är helt orelaterad till företaget " +
+        "(då avböjer du bara som vanligt, ingen markör).";
+
     private readonly HttpClient _http;
     private readonly ILogger<ClaudeService> _logger;
 
@@ -27,7 +36,7 @@ public class ClaudeService
         {
             model = "claude-sonnet-4-6",
             max_tokens = 1024,
-            system = systemPrompt,
+            system = systemPrompt + "\n\n" + LowConfidenceInstruction,
             messages = trimmed.Select(m => new { role = m.Role, content = m.Content })
         };
 
@@ -55,7 +64,12 @@ public class ClaudeService
             sw.ElapsedMilliseconds, tokensIn, tokensOut);
 
         var reply = data?.Content?.FirstOrDefault()?.Text ?? "Något gick fel, försök igen.";
-        return new ClaudeResult(reply, tokensIn, tokensOut, sw.ElapsedMilliseconds);
+
+        var lowConfidence = reply.Contains(LowConfidenceMarker);
+        if (lowConfidence)
+            reply = reply.Replace(LowConfidenceMarker, "").TrimEnd();
+
+        return new ClaudeResult(reply, tokensIn, tokensOut, sw.ElapsedMilliseconds, lowConfidence);
     }
 
     public async Task<string> ExtractAsync(string systemPrompt, string userContent)
