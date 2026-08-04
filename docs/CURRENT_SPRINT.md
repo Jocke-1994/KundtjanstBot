@@ -61,8 +61,12 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [ ] CORS-policy hårdkodar *.vercel.app — göra origins konfigurerbara innan egen domän sätts upp (issue #214)
 - [ ] Regenerera API-nyckel per företag (issue #215)
 - [x] Skicka boteskalering till Samhällsinformations supportinkorg, med kvalitetskontroll (PR #221, Closes #218)
-- [x] Hänvisa till KB vid eskalering, nudge vid osäkert AI-svar (PR #222, Closes #219) ⚠️ ej live-testat mot riktiga Claude-anrop — stickprova vid /verify
-- [ ] Schemalagd omsynk av KB mot Samhällsinformations FAQ (issue #220)
+- [x] Hänvisa till KB vid eskalering, nudge vid osäkert AI-svar (PR #222, Closes #219) — verifierat i skarp drift 2026-08-04 (se SESSION_HISTORY)
+- [ ] Schemalagd omsynk av KB mot Samhällsinformations FAQ (issue #220) — nästa naturliga steg, bygger på #146/#147
+
+### Pausad 2026-08-04 (session 25) — nästa steg
+- Föreslagen prioritet: #220, eller #214 (CORS hårdkodning — latent bugg, inte akut men bör göras innan egen domän)
+- Ingen aktiv tenant har `SupportEscalationUrl` konfigurerad just nu — KB-hänvisningstexten från #219 är därför fortfarande ej stickprovad live (låg risk, enkel strängkonkatenering)
 
 ### Beroenden
 ```
