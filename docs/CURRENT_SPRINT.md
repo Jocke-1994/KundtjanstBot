@@ -64,6 +64,13 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [x] Hänvisa till KB vid eskalering, nudge vid osäkert AI-svar (PR #222, Closes #219) — verifierat i skarp drift 2026-08-04 (se SESSION_HISTORY)
 - [ ] Schemalagd omsynk av KB mot Samhällsinformations FAQ (issue #220) — nästa naturliga steg, bygger på #146/#147
 
+### Roll-genomgång (session 26) — förslag från kund/användare/superadmin-kartläggning
+- [ ] Widget-anpassning (färger/position) för kund (issue #223)
+- [ ] Testläge/förhandsgranskning av boten för kund (issue #224)
+- [ ] Statushälsa för superadmin — Claude API/cache/eskaleringsleverans (issue #225)
+- [ ] KB-ändringshistorik — vem ändrade vad, när (issue #226)
+- [ ] Kvot/användningssynlighet för kund (issue #227) — väntar på riktiga prisnivåer (#204-området)
+
 ### Pausad 2026-08-04 (session 25) — nästa steg
 - Föreslagen prioritet: #220, eller #214 (CORS hårdkodning — latent bugg, inte akut men bör göras innan egen domän)
 - Ingen aktiv tenant har `SupportEscalationUrl` konfigurerad just nu — KB-hänvisningstexten från #219 är därför fortfarande ej stickprovad live (låg risk, enkel strängkonkatenering)
