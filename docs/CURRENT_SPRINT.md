@@ -49,27 +49,15 @@ Hostad chattsida (#161) blir universallösningen (funkar för alla), script-embe
 - [x] Onboarding-wizard i admin — modal (issue #162, PR #208, uppföljning #211)
 - [x] Wizard visar chattlänk + embedkod efter skapande (issue #163, PR #213)
 
-### Framtida funktioner (parkerade)
-- [ ] Realtidsintegration mot samhällsinformation-appen (issue #203)
-- [ ] Installationsguide per plattform: WordPress, Wix, Squarespace (issue #164)
-- [ ] AI-assisterad utökning av kunskapsbanken — fler QA per körning + granskningssteg (issue #204)
-- [ ] Admin-dashboard som PWA (issue #205)
-- [ ] Notiser: dagssammanfattning och missade svar (issue #206)
-- [ ] Per-tenant hälsningstext och callout i chattbubblan (issue #207)
-- [ ] Epic: publik självbetjänings-signup för nya kunder (issue #209) — visionen bakom Fas 6, wizardern är prototypen
-- [ ] Tidsbegränsad giltighet på KB-poster — kampanj / gäller-från / upphör-från (issue #212)
-- [ ] CORS-policy hårdkodar *.vercel.app — göra origins konfigurerbara innan egen domän sätts upp (issue #214)
-- [ ] Regenerera API-nyckel per företag (issue #215)
+### Backlogg
+Fullständig, prioritetsordnad backlogg förs från och med session 26 i GitHub
+Project **"KundtjanstBot MVP"** (https://github.com/users/Jocke-1994/projects/10)
+istället för här — undviker att två källor går isär. Alla 20 öppna issues
+(inkl. #223–#227 från roll-genomgången i session 26) ligger där under `Todo`.
+Inbördes prioritetsordning sätts genom att dra om kort i boardets UI.
+
 - [x] Skicka boteskalering till Samhällsinformations supportinkorg, med kvalitetskontroll (PR #221, Closes #218)
 - [x] Hänvisa till KB vid eskalering, nudge vid osäkert AI-svar (PR #222, Closes #219) — verifierat i skarp drift 2026-08-04 (se SESSION_HISTORY)
-- [ ] Schemalagd omsynk av KB mot Samhällsinformations FAQ (issue #220) — nästa naturliga steg, bygger på #146/#147
-
-### Roll-genomgång (session 26) — förslag från kund/användare/superadmin-kartläggning
-- [ ] Widget-anpassning (färger/position) för kund (issue #223)
-- [ ] Testläge/förhandsgranskning av boten för kund (issue #224)
-- [ ] Statushälsa för superadmin — Claude API/cache/eskaleringsleverans (issue #225)
-- [ ] KB-ändringshistorik — vem ändrade vad, när (issue #226)
-- [ ] Kvot/användningssynlighet för kund (issue #227) — väntar på riktiga prisnivåer (#204-området)
 
 ### Pausad 2026-08-04 (session 25) — nästa steg
 - Föreslagen prioritet: #220, eller #214 (CORS hårdkodning — latent bugg, inte akut men bör göras innan egen domän)
