@@ -1,5 +1,42 @@
 # Session History
 
+## 2026-09-10/11 (session 26)
+- Rollgenomgång: strukturerade upp vad slutanvändare, kund (admin-dashboard-
+  tenant) och superadmin (Joakim) ska kunna göra idag vs. vad som saknas.
+  Resulterade i fem nya issues: #223 (widget-anpassning färg/position),
+  #224 (testläge/förhandsgranskning), #225 (statushälsa superadmin),
+  #226 (KB-ändringshistorik), #227 (kvot/användningssynlighet)
+- Återupplivade GitHub Project **"KundtjanstBot MVP"** (#10) som riktig
+  backlogg — hade bara legat oanvänd sen de 11 första scaffold-issuesen.
+  Alla öppna issues tillagda under status `Todo`. `docs/CURRENT_SPRINT.md`
+  slimmad till att peka på boardet istället för att duplicera listan
+- Hittade och rättade eget fel: #227 refererade felaktigt till "#204-
+  området" som beroende för prisnivåer — #204 handlar egentligen om
+  KB-utökning, inte prissättning. Skapade #228 ("Riktiga prisnivåer med
+  funktionsmatris") och länkade #227 som **native blocked by #228** via
+  GitHub GraphQL (`addBlockedBy`) — inte en label, se resonemang i chatten
+- Diskuterat men INTE genomfört än: roll-labels (`roll:användare/kund/
+  superadmin`) på boardet, samt en egen `Idé`/`Brainstorm`-statuskolumn
+  före `Todo` för ovettade förslag (t.ex. #164, #203, #205, #209) — plocka
+  upp det här igen om det blir aktuellt
+- Bot-namn: **IRIS** valt provisoriskt ("tillsvidare") — se minnessystemet,
+  `project_bot_naming.md`. "Lumio" ligger kvar i koden, ej omdöpt än
+- feat: ny ikon + pillerform för chattbubblan (PR #231, Closes #230)
+  - `#lumio-bubble` i `backend/wwwroot/chat.js`: cirkel (56×56, 50%) →
+    piller (64×48, radius 24px). Standard-SVG:n byts från outline-bubbla
+    till fylld rundad bubbla med svans + prickhål (hålet ritas i knappens
+    egen bakgrundsfärg). Samma formändring för `.lumio-has-logo`-varianten
+  - Baserat på en referensbild Joakim skickade; godkänt efter
+    förhandsgranskning i ett Artifact-mockup (proportioner bekräftade)
+  - Tester medvetet överhoppade (Joakims beslut) — `tests/run-tests.ps1`
+    kräver lokal backend mot delad prod-databas och är redan känt trasig
+    av orelaterad orsak (#191). Ren frontend/statisk ändring, ingen
+    backend-yta berörd
+  - Skapade också **#229** ("Kundvalbara ikondesigner för chattbubblan")
+    för det bredare förslaget om ett ikongalleri kunden kan välja mellan —
+    separat issue, inte samma sak som standardikon-bytet i #230
+  - PR öppen, ej mergad än — kör `/verify` efter merge
+
 ## 2026-08-04 (session 25 forts.)
 - feat: hänvisa till KB och nudge vid osäkert AI-svar (PR #222, Closes #219)
   - `ClaudeService.SendAsync` appendar en global instruktion till systemprompten:
