@@ -6,7 +6,7 @@
   // ── CSS ──────────────────────────────────────────────────────────────────────
   var style = document.createElement('style');
   style.textContent = [
-    '#lumio-bubble{position:fixed;bottom:24px;right:24px;z-index:99999;width:56px;height:56px;border-radius:50%;background:#2563eb;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s}',
+    '#lumio-bubble{position:fixed;bottom:24px;right:24px;z-index:99999;width:64px;height:48px;border-radius:24px;background:#2563eb;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s}',
     '#lumio-bubble:hover{transform:scale(1.08)}',
     '#lumio-bubble svg{width:26px;height:26px;fill:#fff}',
     '#lumio-window{position:fixed;bottom:96px;right:24px;z-index:99998;width:360px;height:520px;border-radius:16px;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif;transition:opacity .2s,transform .2s}',
@@ -42,8 +42,8 @@
     '@keyframes lumio-slidein{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}',
     '#lumio-bubble{animation:lumio-slidein .5s cubic-bezier(.34,1.56,.64,1) .3s both;overflow:hidden}',
     '#lumio-bubble.lumio-has-logo{background:#fff;padding:0}',
-    '#lumio-bubble.lumio-has-logo img{width:56px;height:56px;object-fit:cover;border-radius:50%}',
-    '#lumio-callout{position:fixed;bottom:92px;right:24px;z-index:99997;background:#fff;border-radius:14px;padding:11px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-family:system-ui,sans-serif;font-size:14px;font-weight:500;color:#1e293b;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}',
+    '#lumio-bubble.lumio-has-logo img{width:64px;height:48px;object-fit:cover;border-radius:24px}',
+    '#lumio-callout{position:fixed;bottom:84px;right:24px;z-index:99997;background:#fff;border-radius:14px;padding:11px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-family:system-ui,sans-serif;font-size:14px;font-weight:500;color:#1e293b;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}',
     '#lumio-callout.lumio-callout--visible{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#lumio-callout::after{content:"";position:absolute;bottom:-6px;right:20px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid #fff}',
     '@media(max-width:420px){#lumio-window{width:calc(100vw - 16px);right:8px;bottom:88px}#lumio-callout{right:8px}}'
@@ -54,7 +54,7 @@
   var bubble = document.createElement('button');
   bubble.id = 'lumio-bubble';
   bubble.setAttribute('aria-label', 'Öppna chatt');
-  bubble.innerHTML = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>';
+  bubble.innerHTML = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="13" rx="6.5" fill="#fff"/><path d="M7 15.5 L7 21 L12 15.5 Z" fill="#fff"/><circle cx="12" cy="10.5" r="1.9" fill="#2563eb"/></svg>';
 
   var win = document.createElement('div');
   win.id = 'lumio-window';
