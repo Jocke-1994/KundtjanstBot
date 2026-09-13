@@ -59,9 +59,20 @@ Inbördes prioritetsordning sätts genom att dra om kort i boardets UI.
 - [x] Skicka boteskalering till Samhällsinformations supportinkorg, med kvalitetskontroll (PR #221, Closes #218)
 - [x] Hänvisa till KB vid eskalering, nudge vid osäkert AI-svar (PR #222, Closes #219) — verifierat i skarp drift 2026-08-04 (se SESSION_HISTORY)
 
-### Pausad 2026-08-04 (session 25) — nästa steg
-- Föreslagen prioritet: #220, eller #214 (CORS hårdkodning — latent bugg, inte akut men bör göras innan egen domän)
-- Ingen aktiv tenant har `SupportEscalationUrl` konfigurerad just nu — KB-hänvisningstexten från #219 är därför fortfarande ej stickprovad live (låg risk, enkel strängkonkatenering)
+### Pausad 2026-09-13 (session 27) — nästa steg
+- Samhällsinformations systemprompt uppdaterad av dem (efter vår förfrågan)
+  för att faktiskt använda det nya `search_events`-verktyget (#237/#238)
+  istället för att blankt neka händelsefrågor. **Ej live-testat än** — prova
+  "Vad har hänt i Stockholm idag?" i deras chatt nästa gång för att bekräfta
+  att hela kedjan (systemprompt → tool-use → EventsSearchService →
+  search-public) faktiskt fungerar end-to-end
+- Multi-runda tool-use medvetet uppskjutet — kolla Railway-loggarna för
+  `usedTool: true` kombinerat med korta/konstiga svar innan det byggs ut
+  (se SESSION_HISTORY session 27 för detaljer)
+- `SupportEscalationUrl` och `EventsSearchUrl` nu satta för Samhällsinformation
+  (tenant #8) — första gången en riktig tenant har båda konfigurerade
+- Föreslagen prioritet härnäst: #220, eller #214 (CORS hårdkodning — latent
+  bugg, inte akut men bör göras innan egen domän)
 
 ### Beroenden
 ```
