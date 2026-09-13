@@ -29,6 +29,7 @@
     '#lumio-input:focus{border-color:#2563eb}',
     '#lumio-send{background:#2563eb;color:#fff;border:none;border-radius:8px;width:40px;height:40px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
     '#lumio-send:disabled{background:#93c5fd;cursor:not-allowed}',
+    '#lumio-disclaimer{padding:0 14px 10px;font-size:11px;color:#94a3b8;text-align:center;background:#fff}',
     '.lumio-feedback{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:2px}',
     '.lumio-fb-btn{background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;opacity:.6;transition:opacity .15s}',
     '.lumio-fb-btn:hover{opacity:1}',
@@ -65,7 +66,8 @@
     '<div id="lumio-footer">',
     '  <textarea id="lumio-input" placeholder="Skriv ett meddelande..." rows="1"></textarea>',
     '  <button id="lumio-send" aria-label="Skicka">&#x2192;</button>',
-    '</div>'
+    '</div>',
+    '<p id="lumio-disclaimer">Svar kan innehålla fel — dubbelkolla viktig information.</p>'
   ].join('');
 
   var callout = document.createElement('div');

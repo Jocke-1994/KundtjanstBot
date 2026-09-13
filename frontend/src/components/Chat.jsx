@@ -283,6 +283,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
         )}
         <button onClick={send} disabled={loading}>Skicka</button>
       </div>
+      <p className="chat-disclaimer">Svar kan innehålla fel — dubbelkolla viktig information.</p>
     </div>
   );
 }
