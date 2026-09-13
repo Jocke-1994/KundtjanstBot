@@ -53,7 +53,7 @@ public class AdminController : ControllerBase
         var companies = await db.Companies
             .OrderBy(c => c.Id)
             .Select(c => new {
-                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl, c.Website, c.PricingPlan, c.SupportEscalationUrl,
+                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl, c.Website, c.PricingPlan, c.SupportEscalationUrl, c.SystemPrompt,
                 KbCount = db.KbEntries.Count(k => k.CompanyId == c.Id)
             })
             .ToListAsync();
@@ -90,7 +90,7 @@ public class AdminController : ControllerBase
         db.Companies.Add(company);
         await db.SaveChangesAsync();
 
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.Website, company.PricingPlan, company.SupportEscalationUrl });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.SystemPrompt });
     }
 
     [HttpDelete("companies/{id:int}")]
@@ -150,7 +150,7 @@ public class AdminController : ControllerBase
             company.SupportEscalationUrl = string.IsNullOrWhiteSpace(request.SupportEscalationUrl) ? null : request.SupportEscalationUrl.Trim();
 
         await db.SaveChangesAsync();
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl, company.Website, company.PricingPlan, company.SupportEscalationUrl });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.SystemPrompt });
     }
 
     [HttpGet("kb/template")]
