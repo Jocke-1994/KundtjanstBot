@@ -1,5 +1,41 @@
 # Session History
 
+## 2026-09-12/13 (session 27)
+- Roll-labels (`roll:användare`/`roll:kund`/`roll:superadmin`) skapade och
+  applicerade på 21 av 22 öppna issues (#191 undantaget, ren dev-tooling).
+  Ny boardstatus `Idé` tillagd före `Todo` (native option-id, Todo/In
+  Progress/Done behöll sina gamla ID:n) — #164, #203, #205, #206, #209
+  flyttade dit som ovettade
+- Joakim utvecklar parallellt **Samhällsinformation** (separat repo, egen
+  Claude-session) — första riktiga kunden. Klistrade in frågor från den
+  sessionen om launch-readiness. Se [[project_samhallsinformation_cross_repo]]
+  i minnessystemet
+- Svarade på tre launch-readiness-frågor genom att faktiskt läsa koden
+  (inte gissa): ingen disclaimer visas för riktiga tenants (bara den gamla
+  Lumio-demovyn har en hårdkodad), `LOW_CONFIDENCE`-mekanismen är modellens
+  egen självskattning utan oberoende verifiering, och — viktigast — kollade
+  `/api/public/8/config` live och hittade `hasEscalation: false` för
+  Samhällsinformation trots att #221/#222 byggdes med dem som målgrupp
+- feat: generisk varningstext i chatten (PR #234, Closes #233) — "Svar kan
+  innehålla fel — dubbelkolla viktig information." i både chat.js och
+  Chat.jsx, gäller alla tenants
+- Rättade ett eget fel innan det byggdes: föreslog `SupportEscalationUrl`-
+  fält i admin, men det fanns redan (`CompaniesPanel.jsx` rad 415-425) — min
+  grep missade det pga camelCase vs PascalCase. Stängde det onödiga issuet
+  (#232) direkt
+- Skrev en tenant-specifik systemprompt åt Samhällsinformation tillsammans
+  med deras Claude-instans (fram och tillbaka via Joakim) — upptäckte att
+  frågan "Vad har hänt i Stockholm idag?" avslöjade att en tom systemprompt
+  är farligare än avsaknad disclaimer: ingen ämnesspärr fanns mot att boten
+  gissar på riktiga händelser. Slutversionen inkluderar en uttrycklig spärr
+  mot att svara på live-händelsedata
+- fix: `SystemPrompt` saknades i `AdminController`s API-svar (PR #236,
+  Closes #235) — sparades korrekt i databasen men visades tom vid
+  återöppning eftersom `GET`/`PATCH /api/admin/companies` aldrig
+  returnerade fältet. Ren visningsbugg, ingen dataförlust. Bekräftat
+  åtgärdat av Joakim i skarp drift
+- Bot-namn **IRIS** fortsatt provisoriskt, ej implementerat i kod
+
 ## 2026-09-10/11 (session 26)
 - Rollgenomgång: strukturerade upp vad slutanvändare, kund (admin-dashboard-
   tenant) och superadmin (Joakim) ska kunna göra idag vs. vad som saknas.
