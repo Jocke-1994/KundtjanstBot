@@ -35,6 +35,31 @@
   returnerade fältet. Ren visningsbugg, ingen dataförlust. Bekräftat
   åtgärdat av Joakim i skarp drift
 - Bot-namn **IRIS** fortsatt provisoriskt, ej implementerat i kod
+- feat: live-händelsefrågor i chatten via Claude tool-use (PR #238,
+  Closes #237) — boten kan nu svara på t.ex. "Vad har hänt i Stockholm
+  idag?" genom att anropa Samhällsinformations nya publika endpoint
+  (`GET /api/events/search-public`), specad fram och tillbaka mellan de
+  två Claude-sessionerna. Bara aktivt för tenants med nya
+  `Company.EventsSearchUrl` konfigurerad
+  - `EventsSearchService` trunkerar `content` till 600 tecken/händelse
+    (Krisinformation kan annars vara en hel artikel, upp till ~2500 tecken)
+  - `ClaudeService.SendAsync` fick en enrundad tool-use-loop — känd
+    begränsning: om Claude vill söka igen efter första resultatet faller
+    det tillbaka på ett generiskt felmeddelande. Medvetet uppskjutet,
+    Joakim vill hellre se om det faktiskt behövs via loggarna
+    (`usedTool: true` + kort/konstigt svar) innan det byggs ut
+  - Viktig fix upptäckt under arbetet: verktygsassisterade svar cachas nu
+    INTE i KB (`ChatController` skippar `_kb.AddEntry` när
+    `result.UsedTool`) — annars hade dagens tidskänsliga svar serverats
+    som "sanning" på en liknande fråga imorgon via `FindEntry`s
+    fuzzy-matchning
+  - Under specrundan hittade vi en 500-bugg i Samhällsinformations
+    `from`/`to`-datumparsning (kraschade på allt utom full ISO-8601 med
+    `Z`) — de fixade den innan vi började bygga
+  - **Öppet efter merge:** Samhällsinformations systemprompt säger
+    fortfarande uttryckligen att boten saknar tillgång till
+    live-händelsedata — måste uppdateras av dem, annars används det nya
+    verktyget aldrig. Inte bekräftat gjort än
 
 ## 2026-09-10/11 (session 26)
 - Rollgenomgång: strukturerade upp vad slutanvändare, kund (admin-dashboard-
