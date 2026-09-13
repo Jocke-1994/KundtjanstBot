@@ -12,6 +12,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
   const [editLogos, setEditLogos] = useState({});
   const [editNames, setEditNames] = useState({});
   const [editEscalationUrls, setEditEscalationUrls] = useState({});
+  const [editEventsSearchUrls, setEditEventsSearchUrls] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
   const [showWizard, setShowWizard] = useState(false);
@@ -67,6 +68,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
         systemPrompt: editPrompts[id],
         logoUrl: editLogos[id] ?? "",
         supportEscalationUrl: editEscalationUrls[id] ?? "",
+        eventsSearchUrl: editEventsSearchUrls[id] ?? "",
       }),
     });
     if (res.status === 401) { onSessionExpired(); return; }
@@ -187,6 +189,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
       setEditPrompts(prev => ({ ...prev, [company.id]: company.systemPrompt }));
       setEditLogos(prev => ({ ...prev, [company.id]: company.logoUrl ?? "" }));
       setEditEscalationUrls(prev => ({ ...prev, [company.id]: company.supportEscalationUrl ?? "" }));
+      setEditEventsSearchUrls(prev => ({ ...prev, [company.id]: company.eventsSearchUrl ?? "" }));
     }
   }
 
@@ -422,6 +425,17 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
                     onChange={e => setEditEscalationUrls(prev => ({ ...prev, [c.id]: e.target.value }))}
                   />
                   <p className="company-kb-hint">Om ifylld visas en "Prata med support"-knapp i chatten som skickar konversationen hit.</p>
+                </div>
+                <div className="company-logo-row">
+                  <label className="company-logo-label">Sök-URL för live-händelser</label>
+                  <input
+                    className="company-logo-input"
+                    type="url"
+                    placeholder="https://kund.se/api/events/search-public"
+                    value={editEventsSearchUrls[c.id] ?? ""}
+                    onChange={e => setEditEventsSearchUrls(prev => ({ ...prev, [c.id]: e.target.value }))}
+                  />
+                  <p className="company-kb-hint">Om ifylld kan boten söka efter faktiska händelser (t.ex. "Vad har hänt i Stockholm idag?") via detta API, istället för att bara avvisa frågan.</p>
                 </div>
                 <textarea
                   className="company-prompt-textarea"

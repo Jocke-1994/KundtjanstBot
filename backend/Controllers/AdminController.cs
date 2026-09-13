@@ -53,7 +53,7 @@ public class AdminController : ControllerBase
         var companies = await db.Companies
             .OrderBy(c => c.Id)
             .Select(c => new {
-                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl, c.Website, c.PricingPlan, c.SupportEscalationUrl, c.SystemPrompt,
+                c.Id, c.Name, c.ApiKey, c.IsActive, c.CreatedAt, c.LogoUrl, c.Website, c.PricingPlan, c.SupportEscalationUrl, c.EventsSearchUrl, c.SystemPrompt,
                 KbCount = db.KbEntries.Count(k => k.CompanyId == c.Id)
             })
             .ToListAsync();
@@ -83,14 +83,15 @@ public class AdminController : ControllerBase
             CreatedAt = DateTime.UtcNow,
             Website = string.IsNullOrWhiteSpace(request.Website) ? null : request.Website.Trim(),
             PricingPlan = string.IsNullOrWhiteSpace(request.PricingPlan) ? null : request.PricingPlan.Trim(),
-            SupportEscalationUrl = string.IsNullOrWhiteSpace(request.SupportEscalationUrl) ? null : request.SupportEscalationUrl.Trim()
+            SupportEscalationUrl = string.IsNullOrWhiteSpace(request.SupportEscalationUrl) ? null : request.SupportEscalationUrl.Trim(),
+            EventsSearchUrl = string.IsNullOrWhiteSpace(request.EventsSearchUrl) ? null : request.EventsSearchUrl.Trim()
         };
 
         using var db = _dbFactory.CreateDbContext();
         db.Companies.Add(company);
         await db.SaveChangesAsync();
 
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.SystemPrompt });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.EventsSearchUrl, company.SystemPrompt });
     }
 
     [HttpDelete("companies/{id:int}")]
@@ -149,8 +150,11 @@ public class AdminController : ControllerBase
         if (request.SupportEscalationUrl is not null)
             company.SupportEscalationUrl = string.IsNullOrWhiteSpace(request.SupportEscalationUrl) ? null : request.SupportEscalationUrl.Trim();
 
+        if (request.EventsSearchUrl is not null)
+            company.EventsSearchUrl = string.IsNullOrWhiteSpace(request.EventsSearchUrl) ? null : request.EventsSearchUrl.Trim();
+
         await db.SaveChangesAsync();
-        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.SystemPrompt });
+        return Ok(new { company.Id, company.Name, company.ApiKey, company.IsActive, company.CreatedAt, company.LogoUrl, company.Website, company.PricingPlan, company.SupportEscalationUrl, company.EventsSearchUrl, company.SystemPrompt });
     }
 
     [HttpGet("kb/template")]
@@ -441,8 +445,8 @@ public class AdminController : ControllerBase
     }
 }
 
-public record CreateCompanyRequest(string Name, string SystemPrompt, string? Website = null, string? PricingPlan = null, string? SupportEscalationUrl = null);
-public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl, string? Website = null, string? PricingPlan = null, string? SupportEscalationUrl = null);
+public record CreateCompanyRequest(string Name, string SystemPrompt, string? Website = null, string? PricingPlan = null, string? SupportEscalationUrl = null, string? EventsSearchUrl = null);
+public record UpdateCompanyRequest(bool? IsActive, string? Name, string? SystemPrompt, string? LogoUrl, string? Website = null, string? PricingPlan = null, string? SupportEscalationUrl = null, string? EventsSearchUrl = null);
 public record ScrapeRequest(string Url);
 public record ScrapedEntry(string? Category, string? Question, string? Answer);
 public record KbEntryRequest(string? Category, string Question, string Answer);

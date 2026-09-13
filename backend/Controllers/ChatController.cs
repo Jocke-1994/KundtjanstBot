@@ -83,8 +83,13 @@ public class ChatController : ControllerBase
             return Ok(new ChatResponse { Reply = kbReply, Source = "kb", ConversationLogId = kbId });
         }
 
-        var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt);
-        _kb.AddEntry(request.Message, result.Reply, companyId);
+        var result = await _claudeService.SendAsync(request.Messages, company.SystemPrompt, company.EventsSearchUrl);
+
+        // Svar baserade på live händelsedata ska inte cachas i KB — de är
+        // tidskänsliga och skulle annars serveras som ett inaktuellt svar
+        // på en liknande fråga imorgon (fuzzy-matchning i FindEntry)
+        if (!result.UsedTool)
+            _kb.AddEntry(request.Message, result.Reply, companyId);
 
         var aiId = _logService.Add(new ConversationLog
         {
