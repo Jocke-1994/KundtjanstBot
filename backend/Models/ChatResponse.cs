@@ -12,4 +12,4 @@ public class ChatResponse
     public bool LowConfidence { get; set; }
 }
 
-public record ClaudeResult(string Reply, int TokensIn, int TokensOut, long LatencyMs, bool LowConfidence = false);
+public record ClaudeResult(string Reply, int TokensIn, int TokensOut, long LatencyMs, bool LowConfidence = false, bool UsedTool = false);

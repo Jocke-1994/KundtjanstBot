@@ -12,4 +12,5 @@ public class Company
     public string? Website { get; set; }
     public string? PricingPlan { get; set; }
     public string? SupportEscalationUrl { get; set; }
+    public string? EventsSearchUrl { get; set; }
 }
