@@ -114,14 +114,17 @@ public class ClaudeService
     private async Task<(ClaudeApiResponse? Data, int TokensIn, int TokensOut)> CallClaudeAsync(
         List<object> apiMessages, string systemPrompt, bool useTools)
     {
-        var body = new
+        var body = new Dictionary<string, object?>
         {
-            model = "claude-sonnet-4-6",
-            max_tokens = 1024,
-            system = systemPrompt + "\n\n" + LowConfidenceInstruction,
-            messages = apiMessages,
-            tools = useTools ? new[] { EventsSearchTool } : null,
+            ["model"] = "claude-sonnet-4-6",
+            ["max_tokens"] = 1024,
+            ["system"] = systemPrompt + "\n\n" + LowConfidenceInstruction,
+            ["messages"] = apiMessages,
         };
+        // Anthropics API avvisar "tools": null — nyckeln måste utelämnas helt
+        // när verktyget inte ska användas, inte bara sättas till null.
+        if (useTools)
+            body["tools"] = new[] { EventsSearchTool };
 
         var response = await _http.PostAsJsonAsync("v1/messages", body);
         if (!response.IsSuccessStatusCode)

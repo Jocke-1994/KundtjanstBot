@@ -1,5 +1,27 @@
 # Session History
 
+## 2026-09-17/18 (session 28)
+- Joakim testade händelsefrågor live i Samhällsinformations chatt ("Har det
+  hänt något i Jönköping idag?") och fick "Något gick fel, försök igen."
+  istället för ett svar — skickade en skärmdump av felet
+- Diagnos via Railway-loggar (KundtjanstBot-backend, inte Samhällsinformation
+  — första försöket fick fel loggkälla): `Claude API 400: "tools: Input
+  should be a valid array"`. Lokal JSON-repro bekräftade orsaken:
+  `ClaudeService.CallClaudeAsync` skickade alltid med `tools`-nyckeln sedan
+  #238 (array eller `null`), och Anthropics API avvisar `"tools": null` —
+  nyckeln måste utelämnas helt, inte bara sättas till null
+- Omfattning värre än den enskilda frågan: samma fel kan drabba **all
+  chatt** för tenants utan `EventsSearchUrl` konfigurerad, inte bara
+  händelsefrågor
+- fix: bygg request-body som `Dictionary<string, object?>` och lägg bara
+  till `tools` när `useTools` är sant (PR #240, Closes #239)
+- Verifierat: dotnet build (0 fel/varningar), npm run build (OK), fristående
+  JSON-serialiseringstest som bekräftar att `tools` nu utelämnas korrekt.
+  `tests/run-tests.ps1` fortsatt överhoppad (#191). Manuell verifiering i
+  skarp drift rekommenderas efter merge
+- Städade även bort en stray "claude"-textrad som legat okommitterad i denna
+  fils rubrik sedan tidigare
+
 ## 2026-09-12/13 (session 27)
 - Roll-labels (`roll:användare`/`roll:kund`/`roll:superadmin`) skapade och
   applicerade på 21 av 22 öppna issues (#191 undantaget, ren dev-tooling).
