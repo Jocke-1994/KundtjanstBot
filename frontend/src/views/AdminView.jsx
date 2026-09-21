@@ -12,6 +12,8 @@ import { useDemoRunner, STEPS } from "../hooks/useDemoRunner";
 
 const MIN_LOG_HEIGHT = 40;
 const DEFAULT_LOG_HEIGHT = 210;
+const KEY_STATUS_POLL_MS = 3 * 60 * 1000;
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 
 export default function AdminView() {
   const [token, setToken] = useState(() => localStorage.getItem("admin_token") ?? "");
@@ -26,6 +28,7 @@ export default function AdminView() {
     const saved = localStorage.getItem("admin_log_height");
     return saved ? parseInt(saved, 10) : DEFAULT_LOG_HEIGHT;
   });
+  const [keyStatus, setKeyStatus] = useState(null);
 
   const wrapperRef = useRef(null);
   const isDragging = useRef(false);
@@ -77,6 +80,24 @@ export default function AdminView() {
       document.body.style.userSelect = "none";
     }
   };
+
+  useEffect(() => {
+    if (!token) return;
+
+    let cancelled = false;
+    const fetchKeyStatus = () => {
+      fetch(`${API_URL}/api/admin/claude-key-status`, {
+        headers: { "X-Admin-Token": token },
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(d => { if (d && !cancelled) setKeyStatus(d); })
+        .catch(() => {});
+    };
+
+    fetchKeyStatus();
+    const interval = setInterval(fetchKeyStatus, KEY_STATUS_POLL_MS);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [token]);
 
   const { revealedSteps, startQueue, reset } = useDemoRunner({ mode: "auto" });
 
@@ -155,6 +176,14 @@ export default function AdminView() {
           <span /><span /><span />
         </button>
         <span className="admin-bar-label">Admin</span>
+        {keyStatus && !keyStatus.healthy && (
+          <span
+            className="admin-bar-key-warning"
+            title={`${keyStatus.consecutiveFailures} misslyckade Claude-anrop i rad. Senast: ${keyStatus.lastFailureReason ?? "okänt"}`}
+          >
+            ⚠ Claude API-nyckel svarar inte — kolla betalning/giltighet
+          </span>
+        )}
         <a href="/" className="admin-bar-link">Gå till chattvy</a>
       </div>
 
