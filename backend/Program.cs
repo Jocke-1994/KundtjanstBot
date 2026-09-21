@@ -27,6 +27,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ClaudeService>();
 builder.Services.AddHttpClient<EscalationService>();
 builder.Services.AddHttpClient<EventsSearchService>();
+builder.Services.AddHttpClient<DiscordNotifyService>();
 builder.Services.AddHttpClient("scraper", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(15);

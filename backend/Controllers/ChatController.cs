@@ -18,6 +18,7 @@ public class ChatController : ControllerBase
     private readonly KnowledgeBaseService _kb;
     private readonly InputValidationService _inputValidationService;
     private readonly ConversationLogService _logService;
+    private readonly DiscordNotifyService _discordNotify;
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly ILogger<ChatController> _logger;
 
@@ -26,6 +27,7 @@ public class ChatController : ControllerBase
         KnowledgeBaseService kb,
         InputValidationService inputValidationService,
         ConversationLogService logService,
+        DiscordNotifyService discordNotify,
         IDbContextFactory<AppDbContext> dbFactory,
         ILogger<ChatController> logger)
     {
@@ -33,9 +35,15 @@ public class ChatController : ControllerBase
         _kb = kb;
         _inputValidationService = inputValidationService;
         _logService = logService;
+        _discordNotify = discordNotify;
         _dbFactory = dbFactory;
         _logger = logger;
     }
+
+    private Task NotifyDiscordAsync(Company company, string question, string answer, string source) =>
+        company.DiscordNotifyWebhookUrl != null
+            ? _discordNotify.NotifyAsync(company.DiscordNotifyWebhookUrl, company.Name, question, answer, source)
+            : Task.CompletedTask;
 
     private static bool HasMultipleQuestions(string message) =>
         message.Count(c => c == '?') > 1;
@@ -62,6 +70,7 @@ public class ChatController : ControllerBase
                 Answer    = reply,
                 Source    = "blocked",
             });
+            await NotifyDiscordAsync(company, request.Message, reply, "blocked");
             return Ok(new ChatResponse { Reply = reply, Source = "blocked", ConversationLogId = blockedId });
         }
 
@@ -80,6 +89,7 @@ public class ChatController : ControllerBase
                 Answer    = entry.Answer,
                 Source    = "kb",
             });
+            await NotifyDiscordAsync(company, request.Message, entry.Answer, "kb");
             return Ok(new ChatResponse { Reply = kbReply, Source = "kb", ConversationLogId = kbId });
         }
 
@@ -102,6 +112,8 @@ public class ChatController : ControllerBase
             TokensIn  = result.TokensIn,
             TokensOut = result.TokensOut,
         });
+
+        await NotifyDiscordAsync(company, request.Message, result.Reply, "ai");
 
         return Ok(new ChatResponse
         {

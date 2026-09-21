@@ -13,4 +13,5 @@ public class Company
     public string? PricingPlan { get; set; }
     public string? SupportEscalationUrl { get; set; }
     public string? EventsSearchUrl { get; set; }
+    public string? DiscordNotifyWebhookUrl { get; set; }
 }
