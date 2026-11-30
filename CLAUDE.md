@@ -20,7 +20,7 @@
 Följ alltid detta flöde — hoppa aldrig över ett steg.
 
 ```
-/start   → Läs admin-dashboard/docs/SESSION_HISTORY.md och admin-dashboard/docs/CURRENT_SPRINT.md
+/start   → Läs docs/SESSION_HISTORY.md och docs/CURRENT_SPRINT.md
            Visa vad som är kvar och vad som är nästa steg
            Vänta på instruktion innan något påbörjas
 
@@ -38,7 +38,7 @@ Följ alltid detta flöde — hoppa aldrig över ett steg.
 
 /push    → Push till GitHub på aktuell branch
            Uppdatera kopplad GitHub issue
-           Uppdatera admin-dashboard/docs/SESSION_HISTORY.md
+           Uppdatera docs/SESSION_HISTORY.md
 
 /verify  → Byt till main
            Pull senaste versionen
@@ -47,8 +47,8 @@ Följ alltid detta flöde — hoppa aldrig över ett steg.
            Rapportera resultatet
 
 /pause   → Spara nuvarande läge
-           Uppdatera admin-dashboard/docs/CURRENT_SPRINT.md med vad som är kvar
-           Uppdatera admin-dashboard/docs/SESSION_HISTORY.md
+           Uppdatera docs/CURRENT_SPRINT.md med vad som är kvar
+           Uppdatera docs/SESSION_HISTORY.md
 ```
 
 ---
@@ -81,8 +81,8 @@ Dessa regler ska **alltid** följas — inga undantag.
 - Vid destruktiva eller stora ändringar — förklara först, vänta på svar
 
 **Session:**
-- Läs ALLTID admin-dashboard/docs/SESSION_HISTORY.md vid /start
-- Uppdatera ALLTID admin-dashboard/docs/SESSION_HISTORY.md vid /push och /pause
+- Läs ALLTID docs/SESSION_HISTORY.md vid /start
+- Uppdatera ALLTID docs/SESSION_HISTORY.md vid /push och /pause
 
 ---
 
