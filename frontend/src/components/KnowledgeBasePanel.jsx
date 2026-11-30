@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 const LEVEL_TITLE = { B: "Bekräftad", R: "Rimlig", H: "Hänvisa", AI: "AI-genererat" };
@@ -128,18 +128,24 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
 
-  function fetchEntries() {
+  const handleSessionExpired = useEffectEvent(() => onSessionExpired());
+
+  // Visa laddning direkt när man byter företag.
+  const [prevCompanyId, setPrevCompanyId] = useState(companyId);
+  if (companyId !== prevCompanyId) {
+    setPrevCompanyId(companyId);
     setLoading(true);
+  }
+
+  useEffect(() => {
     fetch(`${API_URL}/api/admin/kb/${companyId}`, { headers: { "X-Admin-Token": token } })
       .then(res => {
-        if (res.status === 401) { onSessionExpired(); return null; }
+        if (res.status === 401) { handleSessionExpired(); return null; }
         return res.json();
       })
       .then(d => { if (d) setEntries(d); })
       .finally(() => setLoading(false));
-  }
-
-  useEffect(() => { fetchEntries(); }, [companyId]);
+  }, [companyId, token]);
 
   async function addEntry(e) {
     e.preventDefault();
@@ -244,16 +250,17 @@ export default function KnowledgeBasePanel({ token, onSessionExpired, initialTen
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTenant, setSelectedTenant] = useState(initialTenant ?? null);
+  const handleSessionExpired = useEffectEvent(() => onSessionExpired());
 
   useEffect(() => {
     fetch(`${API_URL}/api/admin/companies`, { headers: { "X-Admin-Token": token } })
       .then(res => {
-        if (res.status === 401) { onSessionExpired(); return null; }
+        if (res.status === 401) { handleSessionExpired(); return null; }
         return res.json();
       })
       .then(d => { if (d) setCompanies(d); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [token]);
 
   return (
     <div className="reports-panel">

@@ -40,7 +40,7 @@ export function useDemoRunner({ mode, delayMs }) {
   const timerRef = useRef(null);
   const manualResolveRef = useRef(null);
 
-  const revealNext = useCallback(() => {
+  const revealNext = useCallback(function reveal() {
     if (queueRef.current.length === 0) {
       setIsWaiting(false);
       onCompleteRef.current?.();
@@ -57,10 +57,10 @@ export function useDemoRunner({ mode, delayMs }) {
       onCompleteRef.current = null;
     } else if (mode === "manual") {
       setIsWaiting(true);
-      manualResolveRef.current = revealNext;
+      manualResolveRef.current = reveal;
     } else {
       const delay = mode === "slow" ? delayMs : 150;
-      timerRef.current = setTimeout(revealNext, delay);
+      timerRef.current = setTimeout(reveal, delay);
     }
   }, [mode, delayMs]);
 

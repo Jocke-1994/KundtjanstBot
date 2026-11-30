@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import OnboardingWizardModal from "./OnboardingWizardModal";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
@@ -26,22 +26,24 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
   const [scrapingId, setScrapingId] = useState(null);
   const [scrapeResults, setScrapeResults] = useState({});
 
-  async function fetchCompanies() {
-    try {
-      const res = await fetch(`${API_URL}/api/admin/companies`, {
-        headers: { "X-Admin-Token": token },
-      });
-      if (res.status === 401) { onSessionExpired(); return; }
-      if (!res.ok) throw new Error("Fel vid hämtning.");
-      setCompanies(await res.json());
-    } catch {
-      setError("Kunde inte hämta företag.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Att öka reloadKey hämtar listan igen (t.ex. när guiden för nytt företag är klar).
+  const [reloadKey, setReloadKey] = useState(0);
+  const fetchCompanies = () => setReloadKey((k) => k + 1);
+  const handleSessionExpired = useEffectEvent(() => onSessionExpired());
 
-  useEffect(() => { fetchCompanies(); }, []);
+  useEffect(() => {
+    fetch(`${API_URL}/api/admin/companies`, {
+      headers: { "X-Admin-Token": token },
+    })
+      .then((res) => {
+        if (res.status === 401) { handleSessionExpired(); return null; }
+        if (!res.ok) throw new Error("Fel vid hämtning.");
+        return res.json();
+      })
+      .then((d) => { if (d) setCompanies(d); })
+      .catch(() => setError("Kunde inte hämta företag."))
+      .finally(() => setLoading(false));
+  }, [token, reloadKey]);
 
   async function toggleActive(company) {
     setSavingId(company.id);
