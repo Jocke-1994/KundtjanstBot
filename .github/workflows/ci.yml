@@ -1,0 +1,58 @@
+name: CI
+
+# Körs på varje PR mot main och efter varje merge. Rulesetet "Skydda main"
+# kräver att grindjobbet "CI klar" är grönt innan en PR får mergas.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: dotnet build backend/backend.csproj --configuration Release
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # npm install i stället för npm ci: en lås-fil skapad på Windows saknar
+      # ibland plattformsberoenden som npm ci på Linux kräver.
+      - run: npm install --no-audit --no-fund
+      - name: Build
+        run: npm run build
+      # Lint har gamla fel (react-hooks m.fl.). Visas men stoppar inte än.
+      - name: Lint (stoppar inte)
+        run: npm run lint
+        continue-on-error: true
+
+  klar:
+    name: CI klar
+    needs: [backend, frontend]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kolla att inget jobb failade
+        env:
+          RESULTAT: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultat: $RESULTAT"
+          if [[ "$RESULTAT" == *failure* || "$RESULTAT" == *cancelled* ]]; then
+            echo "Något jobb failade, PR:en får inte mergas."
+            exit 1
+          fi

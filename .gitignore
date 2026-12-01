@@ -22,3 +22,10 @@ tests/results/test_*.txt
 
 # Genererade hemligheter (aldrig checkas in)
 backend/scripts/admin-pin-hash.txt
+
+# Standard nivå 1 (G2): hemligheter, byggfiler och databaser
+bin/
+obj/
+*.db
+*.sqlite
+*.sqlite3
