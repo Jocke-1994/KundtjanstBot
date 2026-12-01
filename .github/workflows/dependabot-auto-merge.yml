@@ -1,8 +1,9 @@
 name: Dependabot Auto-Merge
 
-# Repot är privat på GitHub Free och saknar därför ruleset och native
-# auto-merge. Workflowen väntar in CI för PR:en och mergar direkt om
-# Dependabot-PR:en är patch/minor och allt är grönt.
+# Skrevs när repot var privat (utan ruleset och native auto-merge). Repot är
+# publikt sedan dess och main skyddas av rulesetet "Skydda main" (PR + "CI klar").
+# Workflowen väntar in CI för PR:en och mergar direkt om Dependabot-PR:en är
+# patch/minor och allt är grönt.
 # Major-bumpar mergas aldrig automatiskt. De väntar på Joakim.
 
 on:

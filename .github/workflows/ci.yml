@@ -1,8 +1,7 @@
 name: CI
 
-# Körs på varje PR mot main och efter varje merge. Repot är privat på
-# GitHub Free, så det finns inget ruleset som kräver checken. I stället
-# väntar dependabot-auto-merge.yml in den här workflowen innan merge.
+# Körs på varje PR mot main och efter varje merge. Rulesetet "Skydda main"
+# kräver att grindjobbet "CI klar" är grönt innan en PR får mergas.
 on:
   push:
     branches: [main]
