@@ -13,6 +13,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
   const [editNames, setEditNames] = useState({});
   const [editEscalationUrls, setEditEscalationUrls] = useState({});
   const [editEventsSearchUrls, setEditEventsSearchUrls] = useState({});
+  const [editDiscordWebhooks, setEditDiscordWebhooks] = useState({});
   const [savingId, setSavingId] = useState(null);
   const [copied, setCopied] = useState(null);
   const [showWizard, setShowWizard] = useState(false);
@@ -71,6 +72,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
         logoUrl: editLogos[id] ?? "",
         supportEscalationUrl: editEscalationUrls[id] ?? "",
         eventsSearchUrl: editEventsSearchUrls[id] ?? "",
+        discordNotifyWebhookUrl: editDiscordWebhooks[id] ?? "",
       }),
     });
     if (res.status === 401) { onSessionExpired(); return; }
@@ -192,6 +194,7 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
       setEditLogos(prev => ({ ...prev, [company.id]: company.logoUrl ?? "" }));
       setEditEscalationUrls(prev => ({ ...prev, [company.id]: company.supportEscalationUrl ?? "" }));
       setEditEventsSearchUrls(prev => ({ ...prev, [company.id]: company.eventsSearchUrl ?? "" }));
+      setEditDiscordWebhooks(prev => ({ ...prev, [company.id]: company.discordNotifyWebhookUrl ?? "" }));
     }
   }
 
@@ -438,6 +441,17 @@ export default function CompaniesPanel({ token, onSessionExpired, onOpenKb }) {
                     onChange={e => setEditEventsSearchUrls(prev => ({ ...prev, [c.id]: e.target.value }))}
                   />
                   <p className="company-kb-hint">Om ifylld kan boten söka efter faktiska händelser (t.ex. "Vad har hänt i Stockholm idag?") via detta API, istället för att bara avvisa frågan.</p>
+                </div>
+                <div className="company-logo-row">
+                  <label className="company-logo-label">Discord-webhook (notiser)</label>
+                  <input
+                    className="company-logo-input"
+                    type="url"
+                    placeholder="https://discord.com/api/webhooks/..."
+                    value={editDiscordWebhooks[c.id] ?? ""}
+                    onChange={e => setEditDiscordWebhooks(prev => ({ ...prev, [c.id]: e.target.value }))}
+                  />
+                  <p className="company-kb-hint">Om ifylld skickas en Discord-notis (fråga + svar) för varenda inkommande fråga från denna tenant.</p>
                 </div>
                 <textarea
                   className="company-prompt-textarea"
