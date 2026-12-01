@@ -36,10 +36,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Build
         run: npm run build
-      # Lint har gamla fel (react-hooks m.fl.). Visas men stoppar inte än.
-      - name: Lint (stoppar inte)
+      - name: Lint
         run: npm run lint
-        continue-on-error: true
 
   klar:
     name: CI klar

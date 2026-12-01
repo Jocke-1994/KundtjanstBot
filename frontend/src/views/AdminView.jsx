@@ -32,7 +32,9 @@ export default function AdminView() {
   const dragStartY = useRef(0);
   const dragStartHeight = useRef(0);
   const logHeightRef = useRef(logHeight);
-  logHeightRef.current = logHeight;
+  useEffect(() => {
+    logHeightRef.current = logHeight;
+  }, [logHeight]);
 
   useEffect(() => {
     const getY = (e) => e.touches ? e.touches[0].clientY : e.clientY;
@@ -80,15 +82,20 @@ export default function AdminView() {
 
   const { revealedSteps, startQueue, reset } = useDemoRunner({ mode: "auto" });
 
-  useEffect(() => {
-    if (revealedSteps.length === 0) return;
-    setEvents((prev) => {
-      if (prev.length === 0) return prev;
-      const updated = [...prev];
-      updated[0] = { ...updated[0], revealedSteps };
-      return updated;
-    });
-  }, [revealedSteps]);
+  // Nya steg från demo-köraren förs in i senaste händelsen direkt under
+  // rendering (Reacts mönster för state som ska följa ett annat värde).
+  const [prevRevealedSteps, setPrevRevealedSteps] = useState(revealedSteps);
+  if (revealedSteps !== prevRevealedSteps) {
+    setPrevRevealedSteps(revealedSteps);
+    if (revealedSteps.length > 0) {
+      setEvents((prev) => {
+        if (prev.length === 0) return prev;
+        const updated = [...prev];
+        updated[0] = { ...updated[0], revealedSteps };
+        return updated;
+      });
+    }
+  }
 
   const handleMessageSent = useCallback((question) => {
     reset();

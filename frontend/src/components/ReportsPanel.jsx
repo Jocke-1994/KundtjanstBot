@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 const SOURCE_LABEL = { kb: "KB", ai: "Claude", blocked: "Blockad" };
@@ -236,10 +236,18 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [feedbackList, setFeedbackList] = useState(null);
+  const handleSessionExpired = useEffectEvent(() => onSessionExpired());
 
-  useEffect(() => {
+  // Nollställ laddning och fel direkt när företag eller filter ändras.
+  const filterKey = `${companyId}|${fromDate}|${toDate}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
     setError(false);
     setLoading(true);
+  }
+
+  useEffect(() => {
     const params = new URLSearchParams();
     if (fromDate) params.set("from", fromDate);
     if (toDate) params.set("to", toDate);
@@ -248,7 +256,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
       headers: { "X-Admin-Token": token },
     })
       .then(res => {
-        if (res.status === 401) { onSessionExpired(); return null; }
+        if (res.status === 401) { handleSessionExpired(); return null; }
         if (!res.ok) { setError(true); return null; }
         return res.json();
       })
@@ -262,7 +270,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
       .then(res => (res.ok ? res.json() : null))
       .then(d => { if (d) setFeedbackList(d.feedbacks ?? []); })
       .catch(() => {});
-  }, [companyId, fromDate, toDate]);
+  }, [companyId, fromDate, toDate, token]);
 
   const hasFilter = Boolean(fromDate || toDate);
 
@@ -292,7 +300,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
         <p className="reports-empty">Kunde inte hämta rapporten för {companyName}. Försök igen senare.</p>
       )}
       {!loading && !error && data && (() => {
-        const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, estimatedCostSek, dailyVolume, topQuestions, feedback: fb } = data;
+        const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensOut, estimatedCostSek, dailyVolume, topQuestions, feedback: fb } = data;
         const kbPct = total > 0 ? Math.round((sb.kb / total) * 100) : 0;
         const fbTotal = fb ? fb.positive + fb.negative : 0;
         const fbPosPct = fbTotal > 0 ? Math.round((fb.positive / fbTotal) * 100) : null;
@@ -378,20 +386,21 @@ export default function ReportsPanel({ token, onSessionExpired }) {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedTenant, setSelectedTenant] = useState(null);
+  const handleSessionExpired = useEffectEvent(() => onSessionExpired());
 
   useEffect(() => {
     fetch(`${API_URL}/api/admin/reports/global`, {
       headers: { "X-Admin-Token": token },
     })
       .then(res => {
-        if (res.status === 401) { onSessionExpired(); return null; }
+        if (res.status === 401) { handleSessionExpired(); return null; }
         if (!res.ok) { setError(true); return null; }
         return res.json();
       })
       .then(d => { if (d) setGlobalData(d); })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, []);
+  }, [token]);
 
   return (
     <div className="reports-panel">

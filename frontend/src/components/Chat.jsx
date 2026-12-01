@@ -31,7 +31,7 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
 
   const handleTranscript = useCallback((text) => {
     setInput((prev) => prev ? `${prev} ${text}` : text);
-  }, []);
+  }, [setInput]);
 
   const { isListening, isSupported, toggle } = useSpeechRecognition(handleTranscript);
 
@@ -39,8 +39,11 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  useEffect(() => {
-    if (!pendingAnswer) return;
+  // Nytt svar från föräldern läggs till direkt under rendering (Reacts
+  // mönster för state som ska följa en prop), inte i en effekt.
+  const [handledAnswer, setHandledAnswer] = useState(null);
+  if (pendingAnswer && pendingAnswer !== handledAnswer) {
+    setHandledAnswer(pendingAnswer);
     setMessages((prev) => [
       ...prev,
       {
@@ -53,7 +56,10 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
       },
     ]);
     setLoading(false);
-    onAnswerConsumed?.();
+  }
+
+  useEffect(() => {
+    if (pendingAnswer) onAnswerConsumed?.();
   }, [pendingAnswer, onAnswerConsumed]);
 
   const send = async (directText) => {
@@ -93,7 +99,9 @@ export default function Chat({ onMessageSent, onApiResponse, pendingAnswer, onAn
         headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({ conversationLogId: logId, isPositive, comment: comment ?? null }),
       });
-    } catch {}
+    } catch {
+      // Feedback är frivillig. Ett fel ska inte störa användaren.
+    }
     setFeedbackStates((prev) => ({ ...prev, [msgIndex]: "done" }));
   }
 

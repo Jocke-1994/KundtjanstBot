@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5142";
 const POLL_INTERVAL_MS = 5000;
@@ -17,12 +17,11 @@ function truncate(str, n) {
 export default function LogPanel({ refreshTrigger, token, onSessionExpired }) {
   const [logs, setLogs] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
-  const tokenRef = useRef(token);
-  tokenRef.current = token;
-
-  const fetchLogs = (currentToken) => {
+  // Effekt-händelse: läser alltid senaste token och onSessionExpired, utan att
+  // pollningen behöver startas om när föräldern renderar om.
+  const fetchLogs = useEffectEvent(() => {
     fetch(`${API_URL}/api/log`, {
-      headers: { "X-Admin-Token": currentToken ?? tokenRef.current },
+      headers: { "X-Admin-Token": token },
     })
       .then((r) => {
         if (r.status === 401) {
@@ -33,18 +32,18 @@ export default function LogPanel({ refreshTrigger, token, onSessionExpired }) {
       })
       .then(setLogs)
       .catch(() => {});
-  };
+  });
 
   useEffect(() => {
     if (!token) return;
-    fetchLogs(token);
+    fetchLogs();
     const id = setInterval(() => fetchLogs(), POLL_INTERVAL_MS);
     return () => clearInterval(id);
   }, [token]);
 
   useEffect(() => {
     if (!token || refreshTrigger === 0) return;
-    fetchLogs(token);
+    fetchLogs();
   }, [refreshTrigger, token]);
 
   const toggle = (id) => setExpandedId((prev) => (prev === id ? null : id));
