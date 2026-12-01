@@ -16,6 +16,7 @@ public class AdminController : ControllerBase
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly KnowledgeBaseService _kb;
     private readonly ClaudeService _claude;
+    private readonly ClaudeKeyHealthService _keyHealth;
     private readonly IHttpClientFactory _httpFactory;
 
     public AdminController(
@@ -24,6 +25,7 @@ public class AdminController : ControllerBase
         IDbContextFactory<AppDbContext> dbFactory,
         KnowledgeBaseService kb,
         ClaudeService claude,
+        ClaudeKeyHealthService keyHealth,
         IHttpClientFactory httpFactory)
     {
         _tokenService = tokenService;
@@ -31,7 +33,18 @@ public class AdminController : ControllerBase
         _dbFactory = dbFactory;
         _kb = kb;
         _claude = claude;
+        _keyHealth = keyHealth;
         _httpFactory = httpFactory;
+    }
+
+    [HttpGet("claude-key-status")]
+    public IActionResult GetClaudeKeyStatus([FromHeader(Name = "X-Admin-Token")] string? token)
+    {
+        if (!_tokenService.IsValid(token))
+            return Unauthorized(new { error = "Ogiltig eller saknad admin-token." });
+
+        var (healthy, lastFailureAt, lastFailureReason, consecutiveFailures) = _keyHealth.GetStatus();
+        return Ok(new { healthy, lastFailureAt, lastFailureReason, consecutiveFailures });
     }
 
     [HttpPost("verify")]

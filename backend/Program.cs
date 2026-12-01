@@ -36,6 +36,7 @@ builder.Services.AddSingleton<KnowledgeBaseService>();
 builder.Services.AddSingleton<InputValidationService>();
 builder.Services.AddSingleton<ConversationLogService>();
 builder.Services.AddSingleton<AdminTokenService>();
+builder.Services.AddSingleton<ClaudeKeyHealthService>();
 builder.Services.AddHealthChecks();
 
 builder.Services.AddRateLimiter(options =>

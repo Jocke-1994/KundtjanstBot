@@ -147,6 +147,17 @@ body {
   text-decoration: underline;
 }
 
+.admin-bar-key-warning {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffb3b3;
+  background: #4a1a1a;
+  border: 1px solid #7a2e2e;
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: help;
+}
+
 /* ── App-wrapper ── */
 
 .app-wrapper {
