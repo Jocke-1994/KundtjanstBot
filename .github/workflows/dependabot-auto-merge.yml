@@ -1,0 +1,44 @@
+name: Dependabot Auto-Merge
+
+# Skrevs när repot var privat (utan ruleset och native auto-merge). Repot är
+# publikt sedan dess och main skyddas av rulesetet "Skydda main" (PR + "CI klar").
+# Workflowen väntar in CI för PR:en och mergar direkt om Dependabot-PR:en är
+# patch/minor och allt är grönt.
+# Major-bumpar mergas aldrig automatiskt. De väntar på Joakim.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  # wait-on-check-action läser PR:ens check-runs. Utan raden svarar API:et 403.
+  checks: read
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Wait for CI checks
+        uses: lewagon/wait-on-check-action@v1.3.4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-interval: 20
+          running-workflow-name: "auto-merge"
+          allowed-conclusions: success,skipped
+
+      - name: Merge patch/minor updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --squash --delete-branch "$PR_URL"

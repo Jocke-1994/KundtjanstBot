@@ -7,6 +7,10 @@ function truncate(str, n) {
   return str.length > n ? str.slice(0, n) + "…" : str;
 }
 
+function formatSek(value) {
+  return `${value.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
+}
+
 function formatTime(iso) {
   return new Date(iso).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
@@ -44,6 +48,7 @@ function GlobalView({ data, onSelectTenant }) {
         <StatCard label="Totalt konversationer" value={data.totalConversations} />
         <StatCard label="Tokens in (totalt)"  value={data.totalTokensIn.toLocaleString("sv-SE")} />
         <StatCard label="Tokens ut (totalt)"  value={data.totalTokensOut.toLocaleString("sv-SE")} />
+        <StatCard label="Uppskattad kostnad" value={formatSek(data.totalEstimatedCostSek)} sub="Claude API, ca-pris" />
       </div>
 
       <div className="reports-section">
@@ -56,6 +61,7 @@ function GlobalView({ data, onSelectTenant }) {
               <th>Konversationer</th>
               <th>Tokens in</th>
               <th>Tokens ut</th>
+              <th>Kostnad</th>
               <th>Snitt (ms)</th>
             </tr>
           </thead>
@@ -75,11 +81,12 @@ function GlobalView({ data, onSelectTenant }) {
                 <td>{t.conversations}</td>
                 <td>{t.tokensIn.toLocaleString("sv-SE")}</td>
                 <td>{t.tokensOut.toLocaleString("sv-SE")}</td>
+                <td>{formatSek(t.estimatedCostSek)}</td>
                 <td>{t.avgLatencyMs > 0 ? `${t.avgLatencyMs} ms` : "—"}</td>
               </tr>
             ))}
             {data.tenants.length === 0 && (
-              <tr><td colSpan={6} className="reports-empty">Inga tenants.</td></tr>
+              <tr><td colSpan={7} className="reports-empty">Inga tenants.</td></tr>
             )}
           </tbody>
         </table>
@@ -285,7 +292,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
         <p className="reports-empty">Kunde inte hämta rapporten för {companyName}. Försök igen senare.</p>
       )}
       {!loading && !error && data && (() => {
-        const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, dailyVolume, topQuestions, feedback: fb } = data;
+        const { total, sourceBreakdown: sb, avgLatencyMs, avgTokensIn, avgTokensOut, estimatedCostSek, dailyVolume, topQuestions, feedback: fb } = data;
         const kbPct = total > 0 ? Math.round((sb.kb / total) * 100) : 0;
         const fbTotal = fb ? fb.positive + fb.negative : 0;
         const fbPosPct = fbTotal > 0 ? Math.round((fb.positive / fbTotal) * 100) : null;
@@ -297,6 +304,7 @@ function TenantView({ companyId, companyName, token, onBack, onSessionExpired })
               <StatCard label="KB-träff" value={`${kbPct}%`} sub={`${sb.kb} av ${total}`} />
               <StatCard label="Snitt svarstid" value={avgLatencyMs > 0 ? `${avgLatencyMs} ms` : "—"} />
               <StatCard label="Snitt tokens/svar" value={avgTokensOut > 0 ? avgTokensOut : "—"} />
+              <StatCard label="Uppskattad kostnad" value={formatSek(estimatedCostSek)} sub={hasFilter ? "Vald period" : "7 dagar"} />
               {fb && <StatCard label="Nöjdhet" value={fbPosPct !== null ? `${fbPosPct}%` : "—"} sub={fbTotal > 0 ? `${fb.positive} 👍 · ${fb.negative} 👎` : "Ingen feedback"} />}
             </div>
 

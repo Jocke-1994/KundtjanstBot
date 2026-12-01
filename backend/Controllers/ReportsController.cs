@@ -11,11 +11,27 @@ public class ReportsController : ControllerBase
 {
     private readonly AdminTokenService _tokenService;
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly IConfiguration _config;
 
-    public ReportsController(AdminTokenService tokenService, IDbContextFactory<AppDbContext> dbFactory)
+    public ReportsController(AdminTokenService tokenService, IDbContextFactory<AppDbContext> dbFactory, IConfiguration config)
     {
         _tokenService = tokenService;
         _dbFactory = dbFactory;
+        _config = config;
+    }
+
+    // Uppskattad kostnad — baserad på Claude-modellen som ClaudeService anropar
+    // (claude-sonnet-4-6) och en ungefärlig USD/SEK-kurs. Priser och kurs är
+    // konfigurerbara i appsettings.json eftersom båda rör sig över tid; ingen
+    // historisk växelkurs används, dagens kurs tillämpas på all data.
+    private decimal EstimateCostSek(long tokensIn, long tokensOut)
+    {
+        var inputPrice  = _config.GetValue("ClaudeCost:InputPricePerMillionUsd", 3.0m);
+        var outputPrice = _config.GetValue("ClaudeCost:OutputPricePerMillionUsd", 15.0m);
+        var usdToSek    = _config.GetValue("ClaudeCost:UsdToSekRate", 9.84m);
+
+        var usd = (tokensIn / 1_000_000m) * inputPrice + (tokensOut / 1_000_000m) * outputPrice;
+        return Math.Round(usd * usdToSek, 2);
     }
 
     [HttpGet("global")]
@@ -32,25 +48,32 @@ public class ReportsController : ControllerBase
         {
             var cl = logs.Where(l => l.CompanyId == c.Id).ToList();
             var latencies = cl.Where(l => l.LatencyMs.HasValue).Select(l => l.LatencyMs!.Value).ToList();
+            var tokensIn  = cl.Sum(l => l.TokensIn ?? 0);
+            var tokensOut = cl.Sum(l => l.TokensOut ?? 0);
             return new
             {
                 c.Id,
                 c.Name,
                 c.IsActive,
-                Conversations = cl.Count,
-                TokensIn      = cl.Sum(l => l.TokensIn ?? 0),
-                TokensOut     = cl.Sum(l => l.TokensOut ?? 0),
-                AvgLatencyMs  = latencies.Count > 0 ? (long)latencies.Average() : 0
+                Conversations   = cl.Count,
+                TokensIn        = tokensIn,
+                TokensOut       = tokensOut,
+                AvgLatencyMs    = latencies.Count > 0 ? (long)latencies.Average() : 0,
+                EstimatedCostSek = EstimateCostSek(tokensIn, tokensOut)
             };
         }).ToList();
 
+        var totalTokensIn  = logs.Sum(l => l.TokensIn ?? 0);
+        var totalTokensOut = logs.Sum(l => l.TokensOut ?? 0);
+
         return Ok(new
         {
-            TotalConversations = logs.Count,
-            TotalTokensIn      = logs.Sum(l => l.TokensIn ?? 0),
-            TotalTokensOut     = logs.Sum(l => l.TokensOut ?? 0),
-            ActiveTenants      = companies.Count(c => c.IsActive),
-            Tenants            = tenants
+            TotalConversations   = logs.Count,
+            TotalTokensIn        = totalTokensIn,
+            TotalTokensOut       = totalTokensOut,
+            TotalEstimatedCostSek = EstimateCostSek(totalTokensIn, totalTokensOut),
+            ActiveTenants        = companies.Count(c => c.IsActive),
+            Tenants              = tenants
         });
     }
 
@@ -90,6 +113,8 @@ public class ReportsController : ControllerBase
         var latencies  = logs.Where(l => l.LatencyMs.HasValue).Select(l => l.LatencyMs!.Value).ToList();
         var tokensIn   = logs.Where(l => l.TokensIn.HasValue).Select(l => (double)l.TokensIn!.Value).ToList();
         var tokensOut  = logs.Where(l => l.TokensOut.HasValue).Select(l => (double)l.TokensOut!.Value).ToList();
+        var sumTokensIn  = logs.Sum(l => l.TokensIn ?? 0);
+        var sumTokensOut = logs.Sum(l => l.TokensOut ?? 0);
 
         var rangeStart = fromDate ?? DateTime.UtcNow.Date.AddDays(-6);
         var rangeEnd   = toDate ?? DateTime.UtcNow.Date;
@@ -133,6 +158,7 @@ public class ReportsController : ControllerBase
             AvgLatencyMs     = latencies.Count > 0 ? (long)latencies.Average() : 0,
             AvgTokensIn      = tokensIn.Count  > 0 ? (long)tokensIn.Average()  : 0,
             AvgTokensOut     = tokensOut.Count > 0 ? (long)tokensOut.Average() : 0,
+            EstimatedCostSek = EstimateCostSek(sumTokensIn, sumTokensOut),
             DailyVolume      = daily,
             TopQuestions     = topQuestions,
             Feedback         = new { Positive = fbPositive, Negative = fbNegative, NegativeComments = negativeComments }
